@@ -182,7 +182,8 @@ class EventController extends AbstractController
         return $this->render('event/event/edit.html.twig', [
             'event' => $event,
             'form' => $form,
-            'notified_count' => count(new OccurrenceChange(ChangeType::Update, $event, $event->startDate)->recipients()),
+            // The slot plays no part in who is emailed; the start date is empty when it was cleared in the form
+            'notified_count' => count(new OccurrenceChange(ChangeType::Update, $event, $event->startDate ?? new \DateTimeImmutable())->recipients()),
         ]);
     }
 
