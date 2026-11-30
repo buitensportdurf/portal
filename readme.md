@@ -7,6 +7,8 @@ Members sign up for events, organisers plan them, and everyone gets them in thei
 
 - **Events**: description in Markdown, image, location, member and guest price, subscriber limit, opening date and
   deadline for subscribing, and questions for subscribers to answer. Shown as cards or as a list.
+- **Readable links**: `/event/weekend-ardennen` for an event, `/event/training` for a series (leads to the next
+  occurrence) and `/event/training/2026-12-01` for one occurrence. Changed links keep redirecting.
 - **Recurring events**: a series rule creates the occurrences ahead of time (nightly cron). A single
   occurrence can be changed, rescheduled or cancelled without the series overwriting it.
 - **Subscriptions**: members subscribe, bring guests, and edit or cancel their subscription. Guests
@@ -124,6 +126,7 @@ bin/console app:events:send-reminders      # mail subscribers of events starting
 | `src/Entity`              | Doctrine entities; events, subscriptions and tags in `Event/` |
 | `src/Recurrence`          | Recurring events: series rules, planning and syncing         |
 | `src/Security/Voter`      | Who may see, edit and subscribe to what                      |
+| `src/Slug`                | Event links: generating, checking and resolving slugs        |
 | `src/Service`             | Calendar building, email, and the other shared bits          |
 | `templates`               | Twig templates; mails in `email/`                            |
 | `translations`            | ICU message files for English and Dutch                      |
@@ -159,5 +162,6 @@ dep deploy -n
 ```
 
 This deploys the `master` branch from GitHub, so push first. It installs the dependencies, runs the
-migrations, switches to the new release and updates the cron jobs. `var/log`, `var/sessions`,
+migrations, gives events without a link one (`app:events:assign-slugs`), switches to the new release
+and updates the cron jobs. `var/log`, `var/sessions`,
 `public/uploads` and `.env.local` are kept between releases.
