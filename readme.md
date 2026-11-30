@@ -1,56 +1,163 @@
-# Getting started
-## Installation (generic)
-Install the following tools:
-- Git
-- PHP version 8.3+ (php-fpm and php-cli)
-- MySQL or MariaDB
-- [Composer](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-composer-on-ubuntu-22-04)
-- [Symfony CLI](https://symfony.com/download)
+# Durf member portal
 
-## Installation MacOS
-```console fish
-brew install php
-brew install mariadb
+The member portal of Buitensport Vereniging Durf, running at <https://portal.buitensportdurf.nl>.
+Members sign up for events, organisers plan them, and everyone gets them in their own calendar.
+
+## Features
+
+- **Events**: description in Markdown, image, location, member and guest price, subscriber limit, opening date and
+  deadline for subscribing, and questions for subscribers to answer. Shown as cards or as a list.
+- **Recurring events**: a series rule creates the occurrences ahead of time (nightly cron). A single
+  occurrence can be changed, rescheduled or cancelled without the series overwriting it.
+- **Subscriptions**: members subscribe, bring guests, and edit or cancel their subscription. Guests
+  without an account can subscribe to events that allow it.
+- **Calendar feeds** (iCal): all events, per tag, and a personal feed with your own events and who
+  else is coming.
+- **Email**: subscription confirmations, reminders, and notices when an event changes or is cancelled. Members choose
+  which ones they get.
+- **Accounts**: registration with email verification, password reset, and groups with roles.
+- **Admin** (EasyAdmin) for users, groups, tags, events and subscriptions.
+- **Languages**: Dutch (default) and English, picked from the browser and remembered per user.
+
+## Tech stack
+
+- PHP 8.4+ and Symfony 8.1
+- Doctrine ORM on MariaDB 11.8 (MySQL works too)
+- Twig with Bootstrap 5 and Font Awesome from a CDN (no asset build step)
+- EasyAdmin, eluceo/ical, rlanvin/php-rrule, VichUploader with Flysystem
+- Sentry SDK, reporting to a self-hosted Bugsink
+- Deployer for deployments
+
+## Getting started
+
+### Requirements
+
+- PHP 8.4 or newer, with the `intl`, `ctype`, `iconv` and `pdo_mysql` extensions
+- MariaDB or MySQL
+- [Composer](https://getcomposer.org/download/)
+- A web server: the [Symfony CLI](https://symfony.com/download) is the easiest, but nginx or Caddy with
+  php-fpm work just as well
+
+On macOS:
+
+```bash
+brew install php mariadb composer symfony-cli/tap/symfony-cli
 brew services start mariadb
-brew install composer
-brew install symfony-cli/tap/symfony-cli
 sudo mariadb-secure-installation
-# Decline switch to unix sockets, answer Yes to rest to complete setup
 ```
 
-## Setup
-Clone the repository
+### Setup
+
 ```bash
 git clone git@github.com:buitensportdurf/portal.git
 cd portal
-```
-
-Create a database (and user) in MySQL/MariaDB
-```sql
-sudo mysql
-CREATE DATABASE `durf`;
-CREATE USER 'durf'@'localhost' IDENTIFIED BY 'password';
-GRANT ALL PRIVILEGES ON `durf`.* TO 'durf'@'localhost';
-```
-
-Copy the `.env` file to `.env.local` and edit all the required fields:
-```bash
-cp .env .env.local
-```
-
-Install the composer dependencies:
-```bash
 composer install
 ```
 
-Run the migrations:
-```bash
-php bin/console doctrine:migrations:migrate
+Create a database and a user for it:
+
+```sql
+CREATE DATABASE `durfportal` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'durfportal'@'localhost' IDENTIFIED BY 'a-password';
+GRANT ALL PRIVILEGES ON `durfportal`.* TO 'durfportal'@'localhost';
 ```
 
-Start the server:
+Create a `.env.local` with at least the database connection (see [Configuration](#configuration) for
+the rest). It is not committed, so local settings and secrets stay out of git:
+
+```dotenv
+DATABASE_URL="mysql://durfportal:a-password@127.0.0.1:3306/durfportal?serverVersion=11.8.6-MariaDB&charset=utf8mb4"
+```
+
+Create the tables and some test data:
+
+```bash
+bin/console doctrine:migrations:migrate
+bin/console app:seed:test-scenarios
+```
+
+The seed command creates the accounts `testadmin` (admin) and `testmember`, both with password
+`test`, plus a handful of events to try things out on.
+
+Start the server and open the URL it prints:
+
 ```bash
 symfony server:start
 ```
 
-Open your browser and go to `http://localhost:8000`
+## Configuration
+
+Set these in `.env.local` (locally) or in `shared/.env.local` on the server. The defaults live in
+`.env`.
+
+| Variable                  | What it does                                                                   |
+|---------------------------|--------------------------------------------------------------------------------|
+| `DATABASE_URL`            | Database connection                                                            |
+| `APP_SECRET`              | Signs sessions and links, and hashes the anonymous addresses in calendar feeds |
+| `URI_BASE`                | Base URL for absolute links in emails and calendar feeds                       |
+| `MAILER_DSN`              | How mail is sent; `null://null` drops all mail                                 |
+| `MAILER_FROM`             | Sender address of all mail                                                     |
+| `COMMISSION_EMAIL`        | Gets a mail for every new account; empty to switch off                         |
+| `EVENT_REMINDERS_ENABLED` | `1` to send event reminders (the cron job does nothing while this is `0`)      |
+| `SENTRY_DSN`              | Where errors are reported; leave it out locally                                |
+
+## Development
+
+```bash
+bin/phpunit                           # run the tests (no database needed)
+bin/console app:test:mail <username>  # send a test mail to a user
+bin/console doctrine:migrations:diff  # create a migration after changing an entity
+```
+
+Scheduled jobs (on the server, from cron):
+
+```bash
+bin/console app:recurring-events:generate  # create upcoming occurrences, nightly
+bin/console app:events:send-reminders      # mail subscribers of events starting soon, daily
+```
+
+### Project layout
+
+| Path                      | Contents                                                     |
+|---------------------------|--------------------------------------------------------------|
+| `src/Controller`          | Pages; `Admin/` holds the EasyAdmin CRUD controllers         |
+| `src/Entity`              | Doctrine entities; events, subscriptions and tags in `Event/` |
+| `src/Recurrence`          | Recurring events: series rules, planning and syncing         |
+| `src/Security/Voter`      | Who may see, edit and subscribe to what                      |
+| `src/Service`             | Calendar building, email, and the other shared bits          |
+| `templates`               | Twig templates; mails in `email/`                            |
+| `translations`            | ICU message files for English and Dutch                      |
+| `migrations`              | Database migrations                                          |
+| `tests`                   | PHPUnit tests                                                |
+
+### Translations
+
+All texts are written in English in the code and templates, and translated in
+`translations/messages+intl-icu.{en,nl}.yaml`. A test fails when a text is missing from one of the
+languages, so add new texts to both files.
+
+### Roles
+
+Roles are given to users directly or through groups.
+
+| Role                    | May                                                     |
+|-------------------------|---------------------------------------------------------|
+| `ROLE_USER`             | Subscribe to events (every logged-in member)            |
+| `ROLE_EVENT_EDIT`       | Create and edit events                                  |
+| `ROLE_EVENT_RECURRING`  | Manage recurring events                                 |
+| `ROLE_EVENT_ADMIN`      | Both of the above                                       |
+| `ROLE_ADMIN_USER`       | Manage users                                            |
+| `ROLE_ADMIN`            | Everything above, plus the admin panel                  |
+| `ROLE_SUPER_ADMIN`      | Everything, plus switching to another user              |
+
+## Deployment
+
+Production is deployed with [Deployer](https://deployer.org) from your own machine:
+
+```bash
+dep deploy -n
+```
+
+This deploys the `master` branch from GitHub, so push first. It installs the dependencies, runs the
+migrations, switches to the new release and updates the cron jobs. `var/log`, `var/sessions`,
+`public/uploads` and `.env.local` are kept between releases.
