@@ -11,6 +11,7 @@ use App\Recurrence\SeriesField;
 use App\Recurrence\SeriesPlanner;
 use App\Recurrence\SeriesSynchronizer;
 use App\Recurrence\SubscriberNotifier;
+use App\Slug\SlugAvailability;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
@@ -39,11 +40,12 @@ class SeriesSynchronizerTest extends TestCase
         return $series;
     }
 
-    private function synchronizer(?EntityManagerInterface $em = null, ?SubscriberNotifier $notifier = null): SeriesSynchronizer
+    private function synchronizer(?EntityManagerInterface $em = null, ?SubscriberNotifier $notifier = null, ?SlugAvailability $slugs = null): SeriesSynchronizer
     {
         return new SeriesSynchronizer(
             $em ?? $this->createStub(EntityManagerInterface::class),
             $notifier ?? $this->createStub(SubscriberNotifier::class),
+            $slugs ?? $this->createStub(SlugAvailability::class),
         );
     }
 
@@ -97,6 +99,65 @@ class SeriesSynchronizerTest extends TestCase
         self::assertSame($splitAt->format('Y-m-d H:i'), $owner->startDate->format('Y-m-d H:i'));
         self::assertSame('Buiten', $owner->getEvents()->first()->location);
         self::assertCount($total - 4, $owner->getEvents());
+    }
+
+    public function testUpdateCopiesAChangedSlug(): void
+    {
+        $series = $this->createSeries();
+        $series->slug = 'training';
+        $draft = $series->draft();
+        $draft->slug = 'dinsdagtraining';
+
+        $plan = $this->planner->plan($series, $draft, now: $this->now);
+        $this->synchronizer()->apply($plan);
+
+        self::assertFalse($plan->isEmpty());
+        self::assertSame('dinsdagtraining', $series->slug);
+    }
+
+    public function testSplitHandsTheSlugToTheNewSeries(): void
+    {
+        $series = $this->createSeries();
+        $series->slug = 'training';
+        $this->synchronizer()->apply($this->planner->planExtension($series, $this->now));
+        $draft = $series->draft();
+        $draft->location = 'Buiten';
+
+        $slugs = $this->createMock(SlugAvailability::class);
+        $slugs->expects(self::once())->method('claim')->with('training', $draft);
+        $em = $this->createMock(EntityManagerInterface::class);
+        // Once to give the old series a new slug before the new series is inserted, once at the end
+        $em->expects(self::exactly(2))->method('flush')->willReturnCallback(function () use ($series) {
+            static $calls = 0;
+            if (++$calls === 1) {
+                self::assertNull($series->slug, 'the old series lets go of its slug in the first flush');
+            }
+        });
+
+        $owner = $this->synchronizer($em, slugs: $slugs)->apply($this->planner->plan($series, $draft, $series->startDate->modify('+4 weeks'), $this->now));
+
+        self::assertSame($draft, $owner);
+        self::assertSame('training', $owner->slug);
+    }
+
+    public function testSplitWithANewSlugLeavesTheOldSeriesItsOwn(): void
+    {
+        $series = $this->createSeries();
+        $series->slug = 'training';
+        $this->synchronizer()->apply($this->planner->planExtension($series, $this->now));
+        $draft = $series->draft();
+        $draft->slug = 'buitentraining';
+        $draft->location = 'Buiten';
+
+        $slugs = $this->createMock(SlugAvailability::class);
+        $slugs->expects(self::never())->method('claim');
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects(self::once())->method('flush');
+
+        $owner = $this->synchronizer($em, slugs: $slugs)->apply($this->planner->plan($series, $draft, $series->startDate->modify('+4 weeks'), $this->now));
+
+        self::assertSame('training', $series->slug);
+        self::assertSame('buitentraining', $owner->slug);
     }
 
     public function testRemovalCancelsSubscribedOccurrencesAndNotifies(): void

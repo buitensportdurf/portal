@@ -90,7 +90,7 @@ class RecurringEventController extends AbstractController
     #[Route('/{id}/edit', name: '_edit')]
     public function edit(Request $request, RecurringEvent $recurringEvent): Response
     {
-        $draft = clone $recurringEvent;
+        $draft = $recurringEvent->draft();
         $form = $this->createEditForm($recurringEvent, $draft, $request->query->get('from'));
         $form->handleRequest($request);
 
@@ -120,7 +120,7 @@ class RecurringEventController extends AbstractController
     #[Route('/{id}/preview', name: '_preview', methods: ['POST'])]
     public function preview(Request $request, RecurringEvent $recurringEvent): Response
     {
-        $draft = clone $recurringEvent;
+        $draft = $recurringEvent->draft();
         $form = $this->createEditForm($recurringEvent, $draft);
         $form->handleRequest($request);
 

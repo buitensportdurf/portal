@@ -59,6 +59,19 @@ abstract class BaseEvent
     #[ORM\Column]
     public bool $published = true;
 
+    /**
+     * The event's own part of its link: /event/{slug}. Unique across events and series together,
+     * since they share that space. Null for occurrences of a series, which are reached through the
+     * series' slug and their date.
+     */
+    #[ORM\Column(length: 100, unique: true, nullable: true)]
+    public ?string $slug = null;
+
+    /**
+     * The stored event or series this is an edit copy of (see draft()); never stored itself.
+     */
+    public private(set) ?self $draftOf = null;
+
     public function __construct()
     {
         $this->startDate = new DateTimeImmutable('tomorrow 18:00');
@@ -94,6 +107,33 @@ abstract class BaseEvent
     {
         $this->id = null;
     }
+
+    /**
+     * A copy to edit, so the original survives until the changes are applied. It remembers the
+     * original, so its unchanged slug does not count as taken by someone else.
+     */
+    public function draft(): static
+    {
+        $draft = clone $this;
+        $draft->draftOf = $this;
+
+        return $draft;
+    }
+
+    /**
+     * The event or series a draft stands in for; itself for anything else.
+     */
+    public function original(): self
+    {
+        return $this->draftOf ?? $this;
+    }
+
+    /**
+     * Parameters for the event_event_show route.
+     *
+     * @return array{slug: string, date?: string}
+     */
+    public abstract function routeParameters(): array;
 
     public abstract function getTags(): Collection;
 

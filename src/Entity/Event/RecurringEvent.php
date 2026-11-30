@@ -97,6 +97,7 @@ class RecurringEvent extends BaseEvent
     public function copyTemplateFrom(self $other): void
     {
         $this->name = $other->name;
+        $this->slug = $other->slug;
         $this->description = $other->description;
         $this->location = $other->location;
         $this->image = $other->image;
@@ -111,6 +112,39 @@ class RecurringEvent extends BaseEvent
         $this->rrule = $other->rrule;
         $this->subscriptionOpenOffset = $other->subscriptionOpenOffset;
         $this->subscriptionDeadlineOffset = $other->subscriptionDeadlineOffset;
+    }
+
+    /**
+     * The series link, which leads to the next occurrence.
+     */
+    public function routeParameters(): array
+    {
+        return ['slug' => (string) $this->slug];
+    }
+
+    /**
+     * The occurrence the series link leads to: the next one that is not over yet, or else the last
+     * one. Cancelled and unpublished occurrences only count when there is nothing else.
+     */
+    public function currentOccurrence(?DateTimeImmutable $now = null): ?Event
+    {
+        $now ??= new DateTimeImmutable();
+        $events = $this->getEvents()->toArray();
+        usort($events, fn(Event $a, Event $b) => $a->startDate <=> $b->startDate);
+        $visible = array_values(array_filter($events, fn(Event $event) => $event->published && !$event->isCancelled()));
+
+        foreach ([$visible, $events] as $candidates) {
+            foreach ($candidates as $event) {
+                if ($event->endDate >= $now) {
+                    return $event;
+                }
+            }
+            if ($candidates !== []) {
+                return end($candidates);
+            }
+        }
+
+        return null;
     }
 
     public function endFor(DateTimeImmutable $start): DateTimeImmutable

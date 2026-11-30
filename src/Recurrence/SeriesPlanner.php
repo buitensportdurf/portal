@@ -217,6 +217,13 @@ final class SeriesPlanner
                 Offset::describe($series->subscriptionDeadlineOffset, t('at the start')),
                 Offset::describe($target->subscriptionDeadlineOffset, t('at the start')),
             ],
+            [
+                t('Link'),
+                $series->slug,
+                $target->slug,
+                '/event/' . $series->slug,
+                '/event/' . $target->slug,
+            ],
         ];
         foreach (SeriesField::cases() as $field) {
             if (in_array($field, [SeriesField::Schedule, SeriesField::SubscriptionOpenDate, SeriesField::SubscriptionDeadline], true)) {

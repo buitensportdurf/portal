@@ -6,6 +6,7 @@ use App\Entity\Event\Event;
 use App\Entity\Event\RecurringEvent;
 use App\Recurrence\Plan\ChangeType;
 use App\Recurrence\Plan\SeriesPlan;
+use App\Slug\SlugAvailability;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -17,6 +18,7 @@ readonly class SeriesSynchronizer
     public function __construct(
         private EntityManagerInterface $em,
         private SubscriberNotifier     $notifier,
+        private SlugAvailability       $slugs,
     ) {}
 
     /**
@@ -86,6 +88,16 @@ readonly class SeriesSynchronizer
     {
         $series = $plan->series;
         $target = $plan->target;
+
+        // The new series carries on, so it takes over the slug: the series link keeps leading to the
+        // next occurrence. The old series gets a new slug first, and keeps the old one as a retired
+        // slug for links to its own dates. That needs its own flush, as Doctrine inserts before it
+        // updates and both series would hold the slug for a moment.
+        if ($target->slug !== null && $target->slug === $series->slug) {
+            $this->slugs->claim($target->slug, $target);
+            $series->slug = null;
+            $this->em->flush();
+        }
 
         $slots = array_map(
             fn($change) => $change->slot,

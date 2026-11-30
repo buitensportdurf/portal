@@ -65,6 +65,11 @@ task('database:migrate', function () {
 //    run('{{bin/php}} {{bin/console}} doctrine:schema:update --force');
 });
 
+desc('Give events without a slug one');
+task('database:assign-slugs', function () {
+    run('{{bin/php}} {{bin/console}} app:events:assign-slugs {{console_options}}');
+});
+
 desc('Transfers information about current git commit to server');
 task('deployment:log', function () { //https://stackoverflow.com/questions/59686270/how-to-log-deployments-in-deployer
     $branch = parse('{{branch}}');
@@ -105,6 +110,8 @@ task('deploy', [
     'cache:clear',
     'cache:warmup',
     'database:migrate',
+    // Only does something for events from before slugs, but the links break without it
+    'database:assign-slugs',
     'deploy:symlink',
     'deploy:unlock',
     'deploy:cleanup',

@@ -72,6 +72,49 @@ class Event extends BaseEvent
         $this->questions = new ArrayCollection();
     }
 
+    /**
+     * A one-off event goes by its own slug, an occurrence by its series' slug and its date. The id
+     * is the fallback for an event that has no slug yet.
+     */
+    public function routeParameters(): array
+    {
+        if ($this->slug !== null) {
+            return ['slug' => $this->slug];
+        }
+        if ($this->recurringEvent?->slug !== null) {
+            return ['slug' => $this->recurringEvent->slug, 'date' => $this->occurrenceKey()];
+        }
+
+        return ['slug' => (string) $this->id];
+    }
+
+    /**
+     * The date of this occurrence in its link, with the start time added when the series has
+     * another occurrence on the same day.
+     */
+    public function occurrenceKey(): string
+    {
+        $day = $this->startDate->format('Y-m-d');
+        foreach ($this->recurringEvent?->getEvents() ?? [] as $sibling) {
+            if ($sibling !== $this && $sibling->startDate->format('Y-m-d') === $day) {
+                return $day . '-' . $this->startDate->format('Hi');
+            }
+        }
+
+        return $day;
+    }
+
+    /**
+     * Whether a date from a link points at this occurrence: its current key, or the day it is on
+     * or was originally planned on, so links survive rescheduling and a sibling being added.
+     */
+    public function matchesOccurrenceDate(string $date): bool
+    {
+        return $date === $this->occurrenceKey()
+            || $date === $this->startDate->format('Y-m-d')
+            || $date === $this->occurrenceStart?->format('Y-m-d');
+    }
+
     public function isCancelled(): bool
     {
         return $this->cancelledAt !== null;
