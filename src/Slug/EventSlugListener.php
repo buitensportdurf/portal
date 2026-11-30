@@ -48,12 +48,14 @@ readonly class EventSlugListener
             if (!$event instanceof BaseEvent) {
                 continue;
             }
+            // Read before assigning: recomputing the changeset forgets the slug from before this flush
+            $change = $uow->getEntityChangeSet($event)['slug'] ?? null;
             if ($this->assigner->assign($event, $now)) {
                 $uow->recomputeSingleEntityChangeSet($em->getClassMetadata($event::class), $event);
+                $change = [$change[0] ?? null, $event->slug];
             }
 
             $isNew = $uow->isScheduledForInsert($event);
-            $change = $uow->getEntityChangeSet($event)['slug'] ?? null;
             if ($event->slug !== null && ($isNew || $change !== null)) {
                 $taken[$event->slug] = $event;
             }

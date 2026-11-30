@@ -216,6 +216,39 @@ class EventSlugListenerTest extends TestCase
         self::assertSame($event, $retired->owner());
     }
 
+    public function testEmptiedSlugGetsANewOneAndKeepsTheOldOne(): void
+    {
+        // Doctrine's recomputed changeset starts from null here; the slug from before must not get lost
+        $event = $this->event(slug: null);
+        $this->updates = [$event];
+        $this->slugChange($event, 'ardennen', null);
+
+        $this->flush();
+
+        self::assertSame('weekend-ardennen', $event->slug);
+        self::assertCount(1, $this->persisted);
+        self::assertSame('ardennen', $this->persisted[0]->slug);
+        self::assertSame($event, $this->persisted[0]->owner());
+    }
+
+    public function testSplitGivesTheOldSeriesANewSlugAndKeepsItsOldOne(): void
+    {
+        // First flush of a split: the new series has claimed "training", the old one let go of it
+        $oldSeries = new RecurringEvent();
+        $oldSeries->name = 'Training';
+        $oldSeries->startDate = new DateTimeImmutable('2026-01-06 19:30');
+        $this->availability->claim('training', $oldSeries->draft());
+        $this->updates = [$oldSeries];
+        $this->slugChange($oldSeries, 'training', null);
+
+        $this->flush();
+
+        self::assertSame('training-2026', $oldSeries->slug);
+        self::assertCount(1, $this->persisted);
+        self::assertSame('training', $this->persisted[0]->slug);
+        self::assertSame($oldSeries, $this->persisted[0]->owner());
+    }
+
     public function testUnchangedSlugRetiresNothing(): void
     {
         $event = $this->event(slug: 'ardennen');
