@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function Symfony\Component\Translation\t;
 
-#[Route('/event/event', name: 'event_event')]
+#[Route('/event', name: 'event_event')]
 class EventController extends AbstractController
 {
     #[Route('/index', name: '_index')]
