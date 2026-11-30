@@ -30,6 +30,13 @@ class Event extends BaseEvent
     public ?RecurringEvent $recurringEvent = null;
 
     /**
+     * The series this event was taken out of, so links to its date in that series still find it.
+     */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    public ?RecurringEvent $detachedFrom = null;
+
+    /**
      * The slot the series rule generated this occurrence for. Stays put when the occurrence itself
      * is rescheduled, so the series can still recognise it.
      */

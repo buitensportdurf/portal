@@ -298,6 +298,7 @@ class EventController extends AbstractController
         if ($series = $event->recurringEvent) {
             SeriesSynchronizer::release($event);
             $series->removeEvent($event);
+            $event->detachedFrom = $series;
             $event->overriddenFields = [];
             $entityManager->flush();
             $this->addFlash('success', t('Event "{event}" is now separate from "{series}".', ['event' => (string) $event, 'series' => (string) $series]));

@@ -13,7 +13,8 @@ use DateTimeImmutable;
  * Finds what /event/{slug} and /event/{slug}/{date} point at:
  *
  * - the event with that slug;
- * - for a series, its next occurrence, or with a date the occurrence on that date;
+ * - for a series, its next occurrence, or with a date the occurrence on that date (also after it
+ *   was taken out of the series);
  * - an event id, from links from before slugs existed;
  * - an old slug, which redirects to where its event or series is now.
  *
@@ -57,6 +58,12 @@ readonly class EventLinkResolver
         $series = $this->series->findOneBy(['slug' => $slug]);
         if ($series && $occurrence = self::occurrenceOn($series, $date)) {
             return $this->canonical($occurrence, ['slug' => $slug, 'date' => $date]);
+        }
+        // Taken out of the series since, and so on a link of its own now
+        foreach ($series ? $this->events->findBy(['detachedFrom' => $series]) : [] as $event) {
+            if ($event->startDate->format('Y-m-d') === substr($date, 0, 10)) {
+                return EventLink::redirect($event->routeParameters(), true);
+            }
         }
         // An old slug of this series, or of the series that was split off from it
         $retired = $this->retiredSlugs->findOneBy(['slug' => $slug]);

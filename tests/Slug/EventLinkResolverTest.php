@@ -25,6 +25,8 @@ class EventLinkResolverTest extends TestCase
     private array $series = [];
     /** @var array<string, RetiredSlug> */
     private array $retired = [];
+    /** @var list<Event> */
+    private array $detached = [];
 
     private DateTimeImmutable $now;
 
@@ -39,6 +41,10 @@ class EventLinkResolverTest extends TestCase
         $events = $this->createStub(EventRepository::class);
         $events->method('findOneBy')->willReturnCallback($bySlug(fn() => $this->events));
         $events->method('find')->willReturnCallback(fn(int $id) => $this->eventsById[$id] ?? null);
+        $events->method('findBy')->willReturnCallback(fn(array $criteria) => array_values(array_filter(
+            [...$this->events, ...$this->eventsById, ...$this->detached],
+            fn(Event $event) => $event->detachedFrom === $criteria['detachedFrom'],
+        )));
         $series = $this->createStub(RecurringEventRepository::class);
         $series->method('findOneBy')->willReturnCallback($bySlug(fn() => $this->series));
         $retired = $this->createStub(RetiredSlugRepository::class);
@@ -199,6 +205,22 @@ class EventLinkResolverTest extends TestCase
         self::assertSame($evening, $this->resolve('training', '2026-12-08-1930')->event);
         // A plain date goes to the first one that day
         self::assertSame(['slug' => 'training', 'date' => '2026-12-08-0900'], $this->resolve('training', '2026-12-08')->redirect);
+    }
+
+    public function testDetachedOccurrenceIsFoundByItsOldDate(): void
+    {
+        $series = $this->series();
+        $detached = self::occurrence($series, '2026-12-08');
+        $series->removeEvent($detached);
+        $detached->detachedFrom = $series;
+        $detached->slug = 'training-2026';
+        $this->detached[] = $detached;
+
+        $link = $this->resolve('training', '2026-12-08');
+
+        self::assertSame(['slug' => 'training-2026'], $link->redirect);
+        self::assertTrue($link->permanent);
+        self::assertNull($this->resolve('training', '2026-12-09')->redirect);
     }
 
     public function testOldEventIdRedirectsToTheSlug(): void

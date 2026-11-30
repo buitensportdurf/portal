@@ -8,14 +8,14 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * Readable event links (/event/{slug}): a slug per event and series, and the slugs they used to
- * have. Existing events get their slug from app:events:assign-slugs, which runs on every deploy.
+ * Readable event links (/event/{slug}): a slug per event and series, the slugs they used to have,
+ * and the series a detached event came from. Existing events get their slug from app:events:assign-slugs, which runs on every deploy.
  */
 final class Version20261130215104 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Add event and series slugs, and retired_slug';
+        return 'Add event and series slugs, retired_slug and event.detached_from';
     }
 
     public function up(Schema $schema): void
@@ -27,10 +27,16 @@ final class Version20261130215104 extends AbstractMigration
         $this->addSql('CREATE UNIQUE INDEX UNIQ_3BAE0AA7989D9B62 ON event (slug)');
         $this->addSql('ALTER TABLE recurring_event ADD slug VARCHAR(100) DEFAULT NULL');
         $this->addSql('CREATE UNIQUE INDEX UNIQ_51B1C7F8989D9B62 ON recurring_event (slug)');
+        $this->addSql('ALTER TABLE event ADD detached_from_id INT DEFAULT NULL');
+        $this->addSql('ALTER TABLE event ADD CONSTRAINT FK_3BAE0AA7BAEA7FBE FOREIGN KEY (detached_from_id) REFERENCES recurring_event (id) ON DELETE SET NULL');
+        $this->addSql('CREATE INDEX IDX_3BAE0AA7BAEA7FBE ON event (detached_from_id)');
     }
 
     public function down(Schema $schema): void
     {
+        $this->addSql('ALTER TABLE event DROP FOREIGN KEY FK_3BAE0AA7BAEA7FBE');
+        $this->addSql('DROP INDEX IDX_3BAE0AA7BAEA7FBE ON event');
+        $this->addSql('ALTER TABLE event DROP detached_from_id');
         $this->addSql('ALTER TABLE retired_slug DROP FOREIGN KEY FK_3A4155E471F7E88B');
         $this->addSql('ALTER TABLE retired_slug DROP FOREIGN KEY FK_3A4155E4E54B259A');
         $this->addSql('DROP TABLE retired_slug');
