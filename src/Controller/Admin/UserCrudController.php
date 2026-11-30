@@ -23,6 +23,7 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -30,7 +31,8 @@ class UserCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly RoleService                 $roles,
-        private readonly UserPasswordHasherInterface $userPasswordHasher
+        private readonly UserPasswordHasherInterface $userPasswordHasher,
+        private readonly CsrfTokenManagerInterface   $csrfTokenManager,
     ) {}
 
     public static function getEntityFqcn(): string
@@ -44,8 +46,14 @@ class UserCrudController extends AbstractCrudController
             ->remove(Crud::PAGE_INDEX, Action::NEW)
             ->add(
                 Crud::PAGE_INDEX,
+                // A POST to the switch_user path of the firewall, carrying the user and the CSRF token
                 Action::new('impersonate', 'Impersonate', 'fa fa-user')
-                      ->linkToRoute('admin2_user_switch', fn(User $user) => ['id' => $user->id])
+                      // linkToRoute() would go through a redirecting admin URL, which drops the POST
+                      ->linkToUrl(fn(User $user) => $this->generateUrl('user_switch', [
+                          '_switch_user' => $user->getUserIdentifier(),
+                          '_csrf_token' => $this->csrfTokenManager->getToken('switch_user')->getValue(),
+                      ]))
+                      ->renderAsForm()
                       ->displayIf(fn(User $user) => $this->isGranted('ROLE_ALLOWED_TO_SWITCH'))
             )
         ;

@@ -59,9 +59,11 @@
             {% endif %}
             {% if is_granted('IS_IMPERSONATOR') %}
                 <li class="nav-item">
-                    <a class="badge bg-warning text-decoration-none" href="{{ impersonation_exit_path(
-                        path(route, app.request.attributes.get('_route_params'))
-                    ) }}">{{ 'Exit impersonation'|trans }}</a>
+                    {{ impersonation_exit_button('Exit impersonation'|trans,
+                        targetUri: path(route, app.request.attributes.get('_route_params')),
+                        attr: {class: 'badge bg-warning border-0'},
+                        formAttr: {class: 'd-inline m-0'},
+                    ) }}
                 </li>
             {% endif %}
             {% for locale in app.enabled_locales|filter(locale => locale != app.locale) %}

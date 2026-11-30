@@ -75,11 +75,4 @@ class UserAdmin2Controller extends AbstractController
 
         return $this->redirectToRoute('admin2_user_index');
     }
-
-    #[Route('/{id}/switch', name: '_switch')]
-    public function switch(User $user): Response
-    {
-        $this->addFlash('success', t('Now impersonating {name}', ['name' => $user->name]));
-        return $this->redirectToRoute('home', ['_switch_user' => $user->username]);
-    }
 }

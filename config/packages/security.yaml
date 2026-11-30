@@ -38,7 +38,12 @@ security:
       remember_me:
         secret: '%kernel.secret%' # required
         lifetime: 2419200 # 4 weeks in seconds
-      switch_user: { role: ROLE_ALLOWED_TO_SWITCH }
+      # Only as a POST with a token to this route (impersonation_button()), so another site can't make an admin switch
+      switch_user:
+        role: ROLE_ALLOWED_TO_SWITCH
+        path: user_switch
+        enable_csrf: true
+        target_route: home
 
   # Role enforcement is primarily done via #[IsGranted] attributes on controllers.
   # access_control is only used for routes without controller-level attributes.

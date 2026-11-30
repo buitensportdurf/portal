@@ -64,6 +64,13 @@ class EventRoutesTest extends KernelTestCase
         $router->match('/event/training/tomorrow');
     }
 
+    public function testUserSwitchingIsPostOnly(): void
+    {
+        $router = self::getContainer()->get(RouterInterface::class);
+
+        self::assertSame(['POST'], $router->getRouteCollection()->get('user_switch')->getMethods());
+    }
+
     public function testOldLinksMovePermanently(): void
     {
         $response = new LegacyEventUrlController()(Request::create('/event/event/12/show?view=list'), '12/show');
