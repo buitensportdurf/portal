@@ -42,7 +42,7 @@ class ResetPasswordRequestRepository extends ServiceEntityRepository
         $resetPasswordRequest = $this->createQueryBuilder('t')
             ->where('t.user = :user')
             ->setParameter('user', $user->id, UlidType::NAME)
-            ->orderBy('t.requestedAt', 'DESC')
+            ->orderBy('t.requestedAt', \SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneorNullResult()

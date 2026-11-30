@@ -42,7 +42,7 @@ class RecurringEventController extends AbstractController
     public function index(): Response
     {
         return $this->render('event/recurring_event/index.html.twig', [
-            'recurringEvents' => $this->repository->findBy([], ['name' => 'ASC']),
+            'recurringEvents' => $this->repository->findBy([], ['name' => \SortDirection::Ascending]),
         ]);
     }
 

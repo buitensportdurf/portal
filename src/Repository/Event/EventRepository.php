@@ -35,7 +35,7 @@ class EventRepository extends ServiceEntityRepository
             ->leftJoin('e.tags', 't')
             ->where('e.startDate >= :now')
             ->setParameter('now', new \DateTimeImmutable())
-            ->addOrderBy('e.startDate', 'ASC')
+            ->addOrderBy('e.startDate', \SortDirection::Ascending)
         ;
 
         if (!$includeUnpublished) {
@@ -75,7 +75,7 @@ class EventRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('e');
         $qb
-            ->addOrderBy('e.startDate', 'ASC')
+            ->addOrderBy('e.startDate', \SortDirection::Ascending)
             ->join('e.eventSubscriptions', 's')
             ->join('s.createdUser', 'u')
             ->where('u.id = :user')
@@ -104,7 +104,7 @@ class EventRepository extends ServiceEntityRepository
             ->where('e.published = true')
             ->andWhere('e.endDate >= :since')
             ->setParameter('since', new \DateTimeImmutable(self::CALENDAR_HISTORY))
-            ->addOrderBy('e.startDate', 'ASC')
+            ->addOrderBy('e.startDate', \SortDirection::Ascending)
         ;
         if ($tag !== null) {
             $qb->andWhere(':tag MEMBER OF e.tags')->setParameter('tag', $tag);
@@ -139,7 +139,7 @@ class EventRepository extends ServiceEntityRepository
             ->setParameter('now', new \DateTimeImmutable())
             ->setParameter('until', $until)
             ->groupBy('e.id')
-            ->addOrderBy('e.startDate', 'ASC')
+            ->addOrderBy('e.startDate', \SortDirection::Ascending)
             ->getQuery()
             ->getResult()
         ;
@@ -165,7 +165,7 @@ class EventRepository extends ServiceEntityRepository
         $qb
             ->where('e.startDate < :now')
             ->setParameter('now', new \DateTimeImmutable())
-            ->addOrderBy('e.startDate', 'DESC')
+            ->addOrderBy('e.startDate', \SortDirection::Descending)
         ;
 
         if (!$includeUnpublished) {

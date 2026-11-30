@@ -80,7 +80,7 @@ class EventSubscriptionController extends AbstractController
 
         if ($this->isGranted('ROLE_EVENT_ADMIN')) {
             $form->add('createdUser', options: [
-                'query_builder' => fn($er) => $er->createQueryBuilder('u')->orderBy('u.name', 'ASC'),
+                'query_builder' => fn($er) => $er->createQueryBuilder('u')->orderBy('u.name', \SortDirection::Ascending),
                 'label' => t('To subscribe user'),
             ]);
         }
