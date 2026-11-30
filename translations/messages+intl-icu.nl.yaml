@@ -458,3 +458,6 @@ Cards: Kaarten
 List: Lijst
 View: Weergave
 Link: Link
+'The part after /event/. Leave it empty to make one from the name.': 'Het deel na /event/. Laat het leeg om er een van de naam te maken.'
+'made from the name': 'gemaakt van de naam'
+'always leads to the next event': 'leidt altijd naar de volgende activiteit'

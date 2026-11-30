@@ -458,3 +458,6 @@ Cards: Cards
 List: List
 View: View
 Link: Link
+'The part after /event/. Leave it empty to make one from the name.': 'The part after /event/. Leave it empty to make one from the name.'
+'made from the name': 'made from the name'
+'always leads to the next event': 'always leads to the next event'

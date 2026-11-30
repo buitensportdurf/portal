@@ -5,9 +5,12 @@ namespace App\Tests\Entity\Event;
 use App\Entity\Event\Event;
 use App\Entity\Event\RecurringEvent;
 use App\Entity\Event\Tag;
+use App\Validator\AvailableSlugValidator;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Validator\ConstraintValidatorFactory;
 use Symfony\Component\Validator\Validation;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class RecurringEventTest extends TestCase
 {
@@ -107,16 +110,29 @@ class RecurringEventTest extends TestCase
 
     // --- Validation ---
 
+    /**
+     * The slug rules have their own test (AvailableSlugValidatorTest) and need the database.
+     */
+    private function validator(): ValidatorInterface
+    {
+        return Validation::createValidatorBuilder()
+            ->enableAttributeMapping()
+            ->setConstraintValidatorFactory(new ConstraintValidatorFactory([
+                AvailableSlugValidator::class => $this->createStub(AvailableSlugValidator::class),
+            ]))
+            ->getValidator();
+    }
+
     public function testValidRule(): void
     {
-        $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+        $validator = $this->validator();
 
         self::assertCount(0, $validator->validate($this->createRecurringEvent('FREQ=MONTHLY;INTERVAL=2;BYDAY=1MO')));
     }
 
     public function testInvalidRule(): void
     {
-        $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+        $validator = $this->validator();
 
         $violations = $validator->validate($this->createRecurringEvent('FREQ=WEEKLY;BYDAY=XX'));
 
@@ -126,7 +142,7 @@ class RecurringEventTest extends TestCase
 
     public function testSubDailyRulesAreRejected(): void
     {
-        $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+        $validator = $this->validator();
 
         self::assertCount(1, $validator->validate($this->createRecurringEvent('FREQ=HOURLY')));
     }

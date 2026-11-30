@@ -3,6 +3,7 @@
 namespace App\Entity\Event;
 
 use App\Entity\Image;
+use App\Validator\AvailableSlug;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -13,6 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\MappedSuperclass]
+#[AvailableSlug]
 abstract class BaseEvent
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]

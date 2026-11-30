@@ -29,6 +29,13 @@
                     &middot; {{ 'skipped: {dates}'|trans({dates: recurringEvent.exceptionDates|map(d => d|fdate_short)|join(', ')}) }}
                 {% endif %}
             </p>
+            {% if recurringEvent.slug %}
+                {% set link = url('event_event_show', recurringEvent.routeParameters) %}
+                <p class="text-muted mb-0 small">
+                    <i class="fas fa-link fa-fw"></i> <a href="{{ link }}">{{ link }}</a>
+                    &middot; {{ 'always leads to the next event'|trans }}
+                </p>
+            {% endif %}
             {% if extension.occurrences %}
                 <form method="post" action="{{ path('event_recurring_event_generate', {id: recurringEvent.id}) }}" class="mt-3">
                     <input type="hidden" name="_token" value="{{ csrf_token('recurring-generate-' ~ recurringEvent.id) }}">

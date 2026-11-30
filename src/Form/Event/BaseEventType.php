@@ -2,12 +2,14 @@
 
 namespace App\Form\Event;
 
+use App\Entity\Event\Event;
 use App\Entity\Event\Tag;
 use App\Form\ImageType;
 use App\Form\SwitchType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Event\PostSubmitEvent;
+use Symfony\Component\Form\Event\PreSetDataEvent;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -21,6 +23,7 @@ class BaseEventType extends AbstractType
     {
         $builder
             ->add('name', null, ['label' => t('Name')])
+            ->add('slug', SlugType::class)
             ->add('description', TextareaType::class, [
                 'label' => t('Description'),
                 'attr' => ['rows' => 10],
@@ -42,6 +45,12 @@ class BaseEventType extends AbstractType
             ->add('guestsAllowed', SwitchType::class, ['label' => t('Guests allowed')])
             ->add('image', ImageType::class, ['label' => t('Image'), 'required' => false]);
 
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (PreSetDataEvent $event) {
+            if (!self::hasOwnLink($event->getData())) {
+                $event->getForm()->remove('slug');
+            }
+        });
+
         // An image whose file was deleted is gone, rather than an empty Image left on the event
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (PostSubmitEvent $event) {
             $data = $event->getData();
@@ -49,5 +58,14 @@ class BaseEventType extends AbstractType
                 $data->image = null;
             }
         });
+    }
+
+    /**
+     * Whether the form edits something with a link of its own: not an occurrence, which goes by its
+     * series' link and its date.
+     */
+    public static function hasOwnLink(mixed $data): bool
+    {
+        return !($data instanceof Event && $data->recurringEvent !== null);
     }
 }
