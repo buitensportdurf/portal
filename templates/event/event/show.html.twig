@@ -2,6 +2,19 @@
 
 {% set title %}{{ event }}{% endset %}
 
+{% block head %}
+    {% set canonical = url('event_event_show', event.routeParameters) %}
+    <link rel="canonical" href="{{ canonical }}">
+    {# Link previews in chat apps; only what the page shows to anyone anyway #}
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:title" content="{{ event.name }}">
+    <meta property="og:description" content="{{ event.startDate|fdate_long }}, {{ event.location }}">
+    {% if event.image %}
+        <meta property="og:image" content="{{ absolute_url(vich_uploader_asset(event.image)) }}">
+    {% endif %}
+{% endblock %}
+
 {% block actions %}
     <div class="btn-group btn-group-sm">
         <a class="btn btn-outline-primary" href="{{ path('event_event_index') }}">{{ 'Back to list'|trans }}</a>

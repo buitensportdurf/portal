@@ -26,6 +26,6 @@
         </div>
     </div>
     {% if event %}
-        <a class="btn btn-outline-primary mt-3" href="{{ path('event_event_show', {id: event.id}) }}">{{ 'Back to {event}'|trans({event: event.name}) }}</a>
+        <a class="btn btn-outline-primary mt-3" href="{{ path('event_event_show', event.routeParameters) }}">{{ 'Back to {event}'|trans({event: event.name}) }}</a>
     {% endif %}
 {% endblock %}

@@ -7,6 +7,7 @@ use App\Tests\RestoresKernelSideEffects;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 
 class EventRoutesTest extends KernelTestCase
@@ -22,7 +23,11 @@ class EventRoutesTest extends KernelTestCase
         yield ['/event/index', 'event_event_index'];
         yield ['/event/past', 'event_event_past'];
         yield ['/event/new', 'event_event_new'];
-        yield ['/event/12/show', 'event_event_show'];
+        yield ['/event/weekend-ardennen', 'event_event_show'];
+        yield ['/event/training/2026-12-01', 'event_event_show'];
+        yield ['/event/training/2026-12-01-1930', 'event_event_show'];
+        yield ['/event/12', 'event_event_show'];
+        yield ['/event/12/show', 'event_event_show_by_id'];
         yield ['/event/12/edit', 'event_event_edit'];
         yield ['/event/calendar/index', 'event_calendar_index'];
         yield ['/event/calendar/all/cal.ics', 'event_calendar_all'];
@@ -43,11 +48,20 @@ class EventRoutesTest extends KernelTestCase
         self::assertSame($route, $router->match($path)['_route']);
     }
 
-    public function testShowLinkHasASingleEventPrefix(): void
+    public function testShowLinks(): void
     {
         $router = self::getContainer()->get(RouterInterface::class);
 
-        self::assertSame('/event/12/show', $router->generate('event_event_show', ['id' => 12]));
+        self::assertSame('/event/weekend-ardennen', $router->generate('event_event_show', ['slug' => 'weekend-ardennen']));
+        self::assertSame('/event/training/2026-12-01', $router->generate('event_event_show', ['slug' => 'training', 'date' => '2026-12-01']));
+    }
+
+    public function testDateThatIsNotADateIsNoShowLink(): void
+    {
+        $router = self::getContainer()->get(RouterInterface::class);
+
+        $this->expectException(ResourceNotFoundException::class);
+        $router->match('/event/training/tomorrow');
     }
 
     public function testOldLinksMovePermanently(): void

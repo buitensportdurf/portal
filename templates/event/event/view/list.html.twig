@@ -4,7 +4,7 @@
         {% set subscription = event.subscription(app.user) %}
         <div class="list-group-item position-relative d-flex flex-column flex-md-row gap-2 align-items-md-center{% if subscription %} list-group-item-success{% endif %}{% if not event.published or event.cancelled %} opacity-50{% endif %}">
             <div class="flex-grow-1">
-                <a class="fw-semibold text-decoration-none text-dark stretched-link" href="{{ path('event_event_show', {'id': event.id}) }}">{{ event }}</a>
+                <a class="fw-semibold text-decoration-none text-dark stretched-link" href="{{ path('event_event_show', event.routeParameters) }}">{{ event }}</a>
                 {% if event.cancelled %}
                     <span class="badge bg-danger">{{ 'Cancelled'|trans }}</span>
                 {% endif %}

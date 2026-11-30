@@ -38,7 +38,7 @@ readonly class EventCalTransformer
      */
     public function transform(Event $event, bool $withAttendees = false): IcalEvent
     {
-        $url = $this->urlGenerator->generate('event_event_show', ['id' => $event->id], UrlGeneratorInterface::ABSOLUTE_URL);
+        $url = $this->urlGenerator->generate('event_event_show', $event->routeParameters(), UrlGeneratorInterface::ABSOLUTE_URL);
 
         // Always with times and a TZID: calendar apps show multi-day events with times fine, and
         // without a TZID they would use the device's timezone

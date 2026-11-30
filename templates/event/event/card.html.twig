@@ -7,7 +7,7 @@
 
     <div class="card-body">
         <h4 class="card-title">
-            <a class="text-decoration-none text-dark stretched-link" href="{{ path('event_event_show', {'id': event.id}) }}">{{ event }}</a>
+            <a class="text-decoration-none text-dark stretched-link" href="{{ path('event_event_show', event.routeParameters) }}">{{ event }}</a>
         </h4>
         <p class="card-text text-muted small mb-2">
             {% if event.cancelled %}

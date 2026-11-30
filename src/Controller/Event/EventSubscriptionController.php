@@ -56,9 +56,7 @@ class EventSubscriptionController extends AbstractController
         if (!$this->isGranted(EventVoter::SUBSCRIBE, $event)) {
             if ($user) {
                 $this->addFlash('error', t('You cannot subscribe to this event'));
-                return $this->redirectToRoute('event_event_show', [
-                    'id' => $event->id,
-                ]);
+                return $this->redirectToRoute('event_event_show', $event->routeParameters());
             } else {
                 return $this->redirectToRoute('event_subscription_nologin', [
                     'id' => $event->id,
@@ -92,13 +90,13 @@ class EventSubscriptionController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$this->isGranted('ROLE_EVENT_ADMIN') && $user !== $subscription->createdUser) {
                 $this->addFlash('error', t('You can only subscribe to your own events'));
-                return $this->redirectToRoute('event_event_show', ['id' => $event->id]);
+                return $this->redirectToRoute('event_event_show', $event->routeParameters());
             }
 
             $this->repository->save($subscription);
             $subscriptionMailer->sendConfirmation($subscription);
             $this->addFlash('success', t('You have subscribed to {event}. We sent a confirmation by email.', ['event' => (string) $event]));
-            return $this->redirectToRoute('event_event_show', ['id' => $event->id]);
+            return $this->redirectToRoute('event_event_show', $event->routeParameters());
         }
 
         return $this->render('event/subscription/subscribe.html.twig', [
@@ -116,7 +114,7 @@ class EventSubscriptionController extends AbstractController
         $event = $subscription->event;
         $this->repository->delete($subscription);
         $this->addFlash('success', t('You have unsubscribed from {event}', ['event' => (string) $event]));
-        return $this->redirectToRoute('event_event_show', ['id' => $event->id]);
+        return $this->redirectToRoute('event_event_show', $event->routeParameters());
     }
 
     #[Route('/{id}/edit', name: '_edit')]
@@ -148,7 +146,7 @@ class EventSubscriptionController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->repository->save($subscription);
             $this->addFlash('success', t('Updated subscription to {event}', ['event' => (string) $subscription->event]));
-            return $this->redirectToRoute('event_event_show', ['id' => $subscription->event->id]);
+            return $this->redirectToRoute('event_event_show', $subscription->event->routeParameters());
         }
 
         return $this->render('event/subscription/edit.html.twig', [

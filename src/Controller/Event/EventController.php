@@ -13,6 +13,8 @@ use App\Recurrence\SeriesSynchronizer;
 use App\Recurrence\SubscriberNotifier;
 use App\Repository\Event\EventRepository;
 use App\Repository\Event\TagRepository;
+use App\Slug\EventLinkResolver;
+use App\Slug\SlugGenerator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -99,16 +101,34 @@ class EventController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/show', name: '_show')]
-    public function show(Event $event): Response
+    /**
+     * /event/{slug} for an event or series, /event/{slug}/{date} for one occurrence of a series.
+     * Comes after every fixed page under /event/, which is also why those words can't be slugs.
+     */
+    #[Route('/{slug}/{date}', name: '_show', requirements: ['slug' => SlugGenerator::PATTERN, 'date' => '\d{4}-\d{2}-\d{2}(?:-\d{4})?'], defaults: ['date' => null], priority: -10)]
+    public function show(string $slug, ?string $date, EventLinkResolver $resolver): Response
     {
-        if (!$event->published && !$this->isGranted('ROLE_EVENT_EDIT')) {
+        $link = $resolver->resolve($slug, $date);
+        if ($link->redirect !== null) {
+            return $this->redirectToRoute('event_event_show', $link->redirect, $link->permanent ? Response::HTTP_MOVED_PERMANENTLY : Response::HTTP_FOUND);
+        }
+        $event = $link->event;
+        if ($event === null || (!$event->published && !$this->isGranted('ROLE_EVENT_EDIT'))) {
             throw $this->createNotFoundException();
         }
 
         return $this->render('event/event/show.html.twig', [
             'event' => $event,
         ]);
+    }
+
+    /**
+     * The event page before it had a readable link.
+     */
+    #[Route('/{id}/show', name: '_show_by_id', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function showById(Event $event): Response
+    {
+        return $this->redirectToRoute('event_event_show', $event->routeParameters(), Response::HTTP_MOVED_PERMANENTLY);
     }
 
     #[Route('/{id}/edit', name: '_edit')]
@@ -156,7 +176,7 @@ class EventController extends AbstractController
                 $this->addFlash('success', t('Saved. {count, plural, one {# subscriber was} other {# subscribers were}} emailed about the change.', ['count' => count($change->recipients())]));
             }
 
-            return $this->redirectToRoute('event_event_show', ['id' => $event->id], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('event_event_show', $event->routeParameters(), Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('event/event/edit.html.twig', [
@@ -178,7 +198,7 @@ class EventController extends AbstractController
         $entityManager->flush();
 
         $this->addFlash('success', t('Event "{event}" has been published.', ['event' => (string) $event]));
-        return $this->redirectToRoute('event_event_show', ['id' => $event->id]);
+        return $this->redirectToRoute('event_event_show', $event->routeParameters());
     }
 
     #[Route('/{id}/unpublish', name: '_unpublish', methods: ['POST'])]
@@ -193,7 +213,7 @@ class EventController extends AbstractController
         $entityManager->flush();
 
         $this->addFlash('success', t('Event "{event}" has been moved to draft.', ['event' => (string) $event]));
-        return $this->redirectToRoute('event_event_show', ['id' => $event->id]);
+        return $this->redirectToRoute('event_event_show', $event->routeParameters());
     }
 
     #[Route('/{id}/delete', name: '_delete', methods: ['POST'])]
@@ -230,7 +250,7 @@ class EventController extends AbstractController
         }
 
         $this->addFlash('success', t('Event "{event}" has been cancelled.', ['event' => (string) $event]));
-        return $this->redirectToRoute('event_event_show', ['id' => $event->id], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('event_event_show', $event->routeParameters(), Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/{id}/restore', name: '_restore', methods: ['POST'])]
@@ -242,7 +262,7 @@ class EventController extends AbstractController
         $entityManager->flush();
 
         $this->addFlash('success', t('Event "{event}" is no longer cancelled.', ['event' => (string) $event]));
-        return $this->redirectToRoute('event_event_show', ['id' => $event->id], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('event_event_show', $event->routeParameters(), Response::HTTP_SEE_OTHER);
     }
 
     /**
@@ -264,7 +284,7 @@ class EventController extends AbstractController
         $entityManager->flush();
 
         $this->addFlash('success', t('Event "{event}" follows its series again.', ['event' => (string) $event]));
-        return $this->redirectToRoute('event_event_show', ['id' => $event->id], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('event_event_show', $event->routeParameters(), Response::HTTP_SEE_OTHER);
     }
 
     /**
@@ -283,7 +303,7 @@ class EventController extends AbstractController
             $this->addFlash('success', t('Event "{event}" is now separate from "{series}".', ['event' => (string) $event, 'series' => (string) $series]));
         }
 
-        return $this->redirectToRoute('event_event_show', ['id' => $event->id], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('event_event_show', $event->routeParameters(), Response::HTTP_SEE_OTHER);
     }
 
     private function denyUnlessCsrf(Request $request, string $id): void
