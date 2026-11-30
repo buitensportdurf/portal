@@ -6,7 +6,9 @@ framework:
     trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
 
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        # Values read from the session are copies; only what is passed to set() is saved (default in 9.0)
+        isolate_attributes: true
 
     #esi: true
     #fragments: true
