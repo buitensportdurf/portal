@@ -102,7 +102,8 @@ abstract class BaseEvent
 
     public function __toString(): string
     {
-        return $this->name;
+        // The name is empty while a form that cleared it is shown again with its errors
+        return (string) $this->name;
     }
 
     public function __clone()

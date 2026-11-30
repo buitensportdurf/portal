@@ -391,4 +391,9 @@ class EventTest extends TestCase
         self::assertFalse($event->isOverridden(SeriesField::Name));
         self::assertSame([SeriesField::Location, SeriesField::Schedule], $event->getOverriddenFields());
     }
+
+    public function testToStringWithoutNameIsEmpty(): void
+    {
+        self::assertSame('', (string) new Event());
+    }
 }
