@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 security:
   # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
   password_hashers:
@@ -10,12 +11,14 @@ security:
         class: App\Entity\User
   firewalls:
     dev:
-      pattern: ^/(_(profiler|wdt)|css|images|js)/
+      pattern: ^/(_profiler(/|$)|(_wdt|css|images|js)/)
       security: false
     main:
       lazy: true
       provider: user_provider
       user_checker: App\Security\ActiveUserChecker
+      # Also on every request, so disabling an account logs it out right away instead of at its next login
+      user_checker_on_refresh: true
       logout:
       form_login:
         login_path: login
@@ -51,12 +54,3 @@ security:
     ROLE_SUPER_ADMIN:
       - ROLE_ADMIN
       - ROLE_ALLOWED_TO_SWITCH
-
-when@test:
-  security:
-    password_hashers:
-      Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
-        algorithm: auto
-        cost: 4 # Lowest possible value for bcrypt
-        time_cost: 3 # Lowest possible value for argon
-        memory_cost: 10 # Lowest possible value for argon
