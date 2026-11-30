@@ -19,7 +19,7 @@
                         {% endif %}
                         {% block body %}{% endblock %}
                         <p style="margin: 24px 0 0;">
-                            {{ 'Kind regards,<br>The Durf Portal Team'|trans|raw }}
+                            {{ 'Kind regards,<br/>The Durf Portal Team'|trans_html(html_tags) }}
                         </p>
                     </td>
                 </tr>

@@ -4,6 +4,10 @@ twig:
     form_themes: ['form/theme.html.twig']
     globals:
         main_website: "%main_website%"
+        # The tags the translations may use with trans_html; templates merge their links into it
+        html_tags:
+            strong: { tag: 'strong' }
+            br: { tag: 'br' }
     file_name_pattern: '*.twig'
 
 when@test:

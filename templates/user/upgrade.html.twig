@@ -4,7 +4,7 @@
 
 {% block body %}
     <p>
-        {{ 'Choose a username and password for <strong>{email}</strong>. Your guest subscriptions stay.'|trans({email: app.user.email|e})|raw }}
+        {{ 'Choose a username and password for <strong>{email}</strong>. Your guest subscriptions stay.'|trans_html(html_tags, {email: app.user.email}) }}
         {{ 'After this, the committee activates your account; you will get an email when you can log in.'|trans }}
     </p>
     {{ form(form) }}

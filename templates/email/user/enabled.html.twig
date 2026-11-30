@@ -5,6 +5,6 @@
 
 {% block body %}
     <p>{{ 'Your account on the Buitensport Durf member portal is now active.'|trans }}</p>
-    <p>{{ 'You can log in with your username <strong>{username}</strong> or your email address, and subscribe to events.'|trans({username: user.username|e})|raw }}</p>
+    <p>{{ 'You can log in with your username <strong>{username}</strong> or your email address, and subscribe to events.'|trans_html(html_tags, {username: user.username}) }}</p>
     {{ email.button(url('login'), 'Log in'|trans) }}
 {% endblock %}

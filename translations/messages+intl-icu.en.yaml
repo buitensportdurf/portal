@@ -3,7 +3,7 @@
 '(guest: € {price})': '(guest: € {price})'
 '(no subscribers)': '(no subscribers)'
 '(they have subscribers, so they stay visible as cancelled)': '(they have subscribers, so they stay visible as cancelled)'
-'<a href="{register_url}">Register</a> or <a href="{login_url}">login</a> to subscribe to events.': '<a href="{register_url}">Register</a> or <a href="{login_url}">login</a> to subscribe to events.'
+'<register>Register</register> or <login>login</login> to subscribe to events.': '<register>Register</register> or <login>login</login> to subscribe to events.'
 '<strong>Cancels {count, plural, one {# upcoming event} other {# upcoming events}}</strong> that have subscribers:': '<strong>Cancels {count, plural, one {# upcoming event} other {# upcoming events}}</strong> that have subscribers:'
 '<strong>Deletes {count, plural, one {# upcoming event} other {# upcoming events}}</strong> without subscribers.': '<strong>Deletes {count, plural, one {# upcoming event} other {# upcoming events}}</strong> without subscribers.'
 '<strong>{event}</strong>, which you subscribed to, has changed:': '<strong>{event}</strong>, which you subscribed to, has changed:'
@@ -25,7 +25,7 @@ Administration: Administration
 'After this, the committee activates your account; you will get an email when you can log in.': 'After this, the committee activates your account; you will get an email when you can log in.'
 'All events': 'All events'
 'All upcoming events': 'All upcoming events'
-'Already a member? <a href="{url}">Log in</a> instead.': 'Already a member? <a href="{url}">Log in</a> instead.'
+'Already a member? <link>Log in</link> instead.': 'Already a member? <link>Log in</link> instead.'
 'Also sets the time of every occurrence': 'Also sets the time of every occurrence'
 Amount: Amount
 'and {count} more': 'and {count} more'
@@ -42,7 +42,7 @@ Back: Back
 'Back to list': 'Back to list'
 'Back to {event}': 'Back to {event}'
 'Branch:': 'Branch:'
-'Button not working? Copy this link: <a href="{url}" style="color: #6c757d; word-break: break-all;">{url}</a>': 'Button not working? Copy this link: <a href="{url}" style="color: #6c757d; word-break: break-all;">{url}</a>'
+'Button not working? Copy this link: <link>{url}</link>': 'Button not working? Copy this link: <link>{url}</link>'
 'By tag': 'By tag'
 Calendars: Calendars
 "Can't make it anymore? Please unsubscribe on the event page, so the organisers know.": "Can't make it anymore? Please unsubscribe on the event page, so the organisers know."
@@ -71,7 +71,7 @@ Copy: Copy
 'Copy URL': 'Copy URL'
 'Could not load the preview.': 'Could not load the preview.'
 'Create account': 'Create account'
-'Create an account for the Buitensport Durf member portal. Already have one? <a href="{url}">Log in</a>.': 'Create an account for the Buitensport Durf member portal. Already have one? <a href="{url}">Log in</a>.'
+'Create an account for the Buitensport Durf member portal. Already have one? <link>Log in</link>.': 'Create an account for the Buitensport Durf member portal. Already have one? <link>Log in</link>.'
 'Create Event': 'Create Event'
 'Create new': 'Create new'
 'Create Question {question}': 'Create Question {question}'
@@ -156,7 +156,7 @@ First: First
 'Fix the form to see the preview.': 'Fix the form to see the preview.'
 'For the website and the emails we send you': 'For the website and the emails we send you'
 'Forgot password?': 'Forgot password?'
-'Forgot your password? <a href="{url}" style="color: #32373c;">Reset it here</a>.': 'Forgot your password? <a href="{url}" style="color: #32373c;">Reset it here</a>.'
+'Forgot your password? <link>Reset it here</link>.': 'Forgot your password? <link>Reset it here</link>.'
 Fourth: Fourth
 Free: Free
 Friday: Friday
@@ -179,7 +179,7 @@ guest: guest
 Image: Image
 'It explains the next steps. New accounts are activated by the committee, usually within a few days; you will get an email when that has happened.': 'It explains the next steps. New accounts are activated by the committee, usually within a few days; you will get an email when that has happened.'
 'Keeps {count, plural, one {# past event} other {# past events}} as standalone events.': 'Keeps {count, plural, one {# past event} other {# past events}} as standalone events.'
-'Kind regards,<br>The Durf Portal Team': 'Kind regards,<br>The Durf Portal Team'
+'Kind regards,<br/>The Durf Portal Team': 'Kind regards,<br/>The Durf Portal Team'
 Language: Language
 Last: Last
 'Last date': 'Last date'
@@ -223,7 +223,7 @@ Never: Never
 'None selected: the weekday of the first occurrence': 'None selected: the weekday of the first occurrence'
 'Not logged in': 'Not logged in'
 Note: Note
-'Nothing arrived after a few minutes? Check your spam folder or <a href="{url}">try again</a>.': 'Nothing arrived after a few minutes? Check your spam folder or <a href="{url}">try again</a>.'
+'Nothing arrived after a few minutes? Check your spam folder or <link>try again</link>.': 'Nothing arrived after a few minutes? Check your spam folder or <link>try again</link>.'
 'Nothing arrived after a few minutes? Check your spam folder, or make sure the address is right and try again.': 'Nothing arrived after a few minutes? Check your spam folder, or make sure the address is right and try again.'
 'Nothing changed': 'Nothing changed'
 'Now impersonating {name}': 'Now impersonating {name}'
@@ -234,7 +234,7 @@ Note: Note
 'Only want to join one event? Many events also let you subscribe as a guest, without an account.': 'Only want to join one event? Many events also let you subscribe as a guest, without an account.'
 Open: Open
 'Open for guests': 'Open for guests'
-'Part of <a href="{url}">{series}</a>': 'Part of <a href="{url}">{series}</a>'
+'Part of <link>{series}</link>': 'Part of <link>{series}</link>'
 Password: Password
 'Past events': 'Past events'
 'Past events ({count})': 'Past events ({count})'
@@ -249,7 +249,7 @@ Publish: Publish
 Published: Published
 Question: Question
 Questions: Questions
-'recalculated, e.g. <s class="text-muted">{old}</s> → {new}': 'recalculated, e.g. <s class="text-muted">{old}</s> → {new}'
+'recalculated, e.g. <s>{old}</s> → {new}': 'recalculated, e.g. <s>{old}</s> → {new}'
 Recurring: Recurring
 'Recurring events': 'Recurring events'
 Register: Register
@@ -350,7 +350,7 @@ Third: Third
 'This will hide "{event}" from regular users. Events with subscribers cannot be unpublished.': 'This will hide "{event}" from regular users. Events with subscribers cannot be unpublished.'
 'This will make "{event}" visible to all users and allow subscriptions.': 'This will make "{event}" visible to all users and allow subscriptions.'
 Thursday: Thursday
-'To change more events, edit <a href="{following_url}">this and following events</a> or <a href="{series_url}">the whole series</a>.': 'To change more events, edit <a href="{following_url}">this and following events</a> or <a href="{series_url}">the whole series</a>.'
+'To change more events, edit <following>this and following events</following> or <series>the whole series</series>.': 'To change more events, edit <following>this and following events</following> or <series>the whole series</series>.'
 'To subscribe user': 'To subscribe user'
 'Toggle navigation': 'Toggle navigation'
 'Too many registrations from your network, please try again later.': 'Too many registrations from your network, please try again later.'

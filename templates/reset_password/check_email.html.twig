@@ -4,10 +4,10 @@
 
 {% block body %}
     <p>
-        {{ 'If <strong>{email}</strong> belongs to an account, we\'ve sent it a link to choose a new password.'|trans({email: email|e})|raw }}
+        {{ 'If <strong>{email}</strong> belongs to an account, we\'ve sent it a link to choose a new password.'|trans_html(html_tags, {email: email}) }}
         {{ 'The link works once and expires in an hour.'|trans }}
     </p>
     <p class="text-muted">
-        {{ 'Nothing arrived after a few minutes? Check your spam folder or <a href="{url}">try again</a>.'|trans({url: path('forgot_password_request')})|raw }}
+        {{ 'Nothing arrived after a few minutes? Check your spam folder or <link>try again</link>.'|trans_html({link: {tag: 'a', attr: {href: path('forgot_password_request')}}}) }}
     </p>
 {% endblock %}

@@ -21,12 +21,12 @@
     {% if event.recurringEvent %}
         <div class="alert alert-info">
             <i class="fas fa-redo"></i>
-            {{ 'This event is part of <strong>{series}</strong>. Changes here only apply to this event, and the fields you change stop following the series.'|trans({series: event.recurringEvent|e})|raw }}
+            {{ 'This event is part of <strong>{series}</strong>. Changes here only apply to this event, and the fields you change stop following the series.'|trans_html(html_tags, {series: event.recurringEvent}) }}
             {% if is_granted('ROLE_EVENT_RECURRING') and event.occurrenceStart %}
-                {{ 'To change more events, edit <a href="{following_url}">this and following events</a> or <a href="{series_url}">the whole series</a>.'|trans({
-                    following_url: path('event_recurring_event_edit', {id: event.recurringEvent.id, from: event.occurrenceStart|date('Y-m-d')}),
-                    series_url: path('event_recurring_event_edit', {id: event.recurringEvent.id}),
-                })|raw }}
+                {{ 'To change more events, edit <following>this and following events</following> or <series>the whole series</series>.'|trans_html({
+                    following: {tag: 'a', attr: {href: path('event_recurring_event_edit', {id: event.recurringEvent.id, from: event.occurrenceStart|date('Y-m-d')})}},
+                    series: {tag: 'a', attr: {href: path('event_recurring_event_edit', {id: event.recurringEvent.id})}},
+                }) }}
             {% endif %}
         </div>
     {% endif %}

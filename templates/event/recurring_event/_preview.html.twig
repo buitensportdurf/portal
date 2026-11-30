@@ -29,7 +29,7 @@
     {% if creates is empty %}
         <p class="text-muted mb-0">{{ 'This rule produces no events in the next 12 months.'|trans }}</p>
     {% else %}
-        <p class="mb-1">{{ 'Saving creates <strong>{count, plural, one {# event} other {# events}}</strong> (12 months ahead, more are added automatically):'|trans({count: creates|length})|raw }}</p>
+        <p class="mb-1">{{ 'Saving creates <strong>{count, plural, one {# event} other {# events}}</strong> (12 months ahead, more are added automatically):'|trans_html(html_tags, {count: creates|length}) }}</p>
         <ul class="small mb-0">{{ _self.date_list(creates, 8) }}</ul>
     {% endif %}
 {% elseif plan.isEmpty %}
@@ -40,7 +40,7 @@
     {% if plan.splitAt %}
         <div class="alert alert-info small py-2">
             <i class="fas fa-code-branch"></i>
-            {{ 'Splits the series: events before <strong>{date}</strong> keep the current settings, a new series takes over from that date.'|trans({date: plan.splitAt|fdate_short})|raw }}
+            {{ 'Splits the series: events before <strong>{date}</strong> keep the current settings, a new series takes over from that date.'|trans_html(html_tags, {date: plan.splitAt|fdate_short}) }}
         </div>
     {% endif %}
 
@@ -97,7 +97,7 @@
                         <li>
                             {{ change.field.label|trans }}:
                             {% if change.field.relativeToStart %}
-                                {{ 'recalculated, e.g. <s class="text-muted">{old}</s> → {new}'|trans({old: change.oldText|trans|e, new: change.newText|trans|e})|raw }}
+                                {{ 'recalculated, e.g. <s>{old}</s> → {new}'|trans_html({s: {tag: 's', attr: {class: 'text-muted'}}}, {old: change.oldText|trans, new: change.newText|trans}) }}
                             {% else %}
                                 <s class="text-muted">{{ change.oldText|trans }}</s> → {{ change.newText|trans }}
                             {% endif %}

@@ -2,7 +2,7 @@
 {% import 'email/_macros.html.twig' as email %}
 
 {% block body %}
-    <p>{{ '<strong>{event}</strong>, which you subscribed to, has changed:'|trans({event: event.name|e})|raw }}</p>
+    <p>{{ '<strong>{event}</strong>, which you subscribed to, has changed:'|trans_html(html_tags, {event: event.name}) }}</p>
     <table role="presentation" cellpadding="6" cellspacing="0" style="border-collapse: collapse; margin: 0 0 12px;">
         {% for change in changes %}
             <tr>

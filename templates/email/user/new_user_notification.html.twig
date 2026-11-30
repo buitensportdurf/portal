@@ -6,9 +6,9 @@
 {% block body %}
     <p>{{ newUser.guest ? 'A new guest user has registered on the Durf portal.'|trans : 'A new user has registered on the Durf portal.'|trans }}</p>
     <ul>
-        <li>{{ 'Name: <strong>{name}</strong>'|trans({name: newUser.name|e})|raw }}</li>
-        <li>{{ 'Email: <strong>{email}</strong>'|trans({email: newUser.email|e})|raw }}</li>
-        <li>{{ 'Username: <strong>{username}</strong>'|trans({username: newUser.username|e})|raw }}</li>
+        <li>{{ 'Name: <strong>{name}</strong>'|trans_html(html_tags, {name: newUser.name}) }}</li>
+        <li>{{ 'Email: <strong>{email}</strong>'|trans_html(html_tags, {email: newUser.email}) }}</li>
+        <li>{{ 'Username: <strong>{username}</strong>'|trans_html(html_tags, {username: newUser.username}) }}</li>
     </ul>
     {% if not newUser.guest %}
         <p>{{ 'The account is disabled and needs to be activated by an admin.'|trans }}</p>

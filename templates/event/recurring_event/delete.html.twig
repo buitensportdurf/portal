@@ -14,10 +14,10 @@
         <div class="card-body">
             <p>{{ 'Deleting the series:'|trans }}</p>
             <ul>
-                <li>{{ '<strong>Deletes {count, plural, one {# upcoming event} other {# upcoming events}}</strong> without subscribers.'|trans({count: deletes|length})|raw }}</li>
+                <li>{{ '<strong>Deletes {count, plural, one {# upcoming event} other {# upcoming events}}</strong> without subscribers.'|trans_html(html_tags, {count: deletes|length}) }}</li>
                 {% if cancels %}
                     <li>
-                        {{ '<strong>Cancels {count, plural, one {# upcoming event} other {# upcoming events}}</strong> that have subscribers:'|trans({count: cancels|length})|raw }}
+                        {{ '<strong>Cancels {count, plural, one {# upcoming event} other {# upcoming events}}</strong> that have subscribers:'|trans_html(html_tags, {count: cancels|length}) }}
                         {% for change in cancels %}{{ change.slot|fdate_short }} ({{ change.subscriberCount }}){% if not loop.last %}, {% endif %}{% endfor %}.
                         {{ 'They stay visible as cancelled.'|trans }}
                     </li>

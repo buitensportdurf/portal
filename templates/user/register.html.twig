@@ -4,7 +4,7 @@
 
 {% block body %}
     <p>
-        {{ 'Create an account for the Buitensport Durf member portal. Already have one? <a href="{url}">Log in</a>.'|trans({url: path('login')})|raw }}
+        {{ 'Create an account for the Buitensport Durf member portal. Already have one? <link>Log in</link>.'|trans_html({link: {tag: 'a', attr: {href: path('login')}}}) }}
     </p>
     <ol class="text-muted">
         <li>{{ 'Fill in the form; we send you an email to confirm it arrived.'|trans }}</li>

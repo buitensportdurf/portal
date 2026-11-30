@@ -30,13 +30,13 @@
         <div class="text-center py-5 text-muted">
             <p class="fs-5">{{ 'No upcoming events'|trans }}</p>
             {% if not app.user %}
-                <p>{{ '<a href="{register_url}">Register</a> or <a href="{login_url}">login</a> to subscribe to events.'|trans({register_url: path('register'), login_url: path('login')})|raw }}</p>
+                <p>{{ '<register>Register</register> or <login>login</login> to subscribe to events.'|trans_html({register: {tag: 'a', attr: {href: path('register')}}, login: {tag: 'a', attr: {href: path('login')}}}) }}</p>
             {% endif %}
         </div>
     {% else %}
         {% if not app.user %}
             <p class="text-muted small mb-3">
-                {{ '<a href="{register_url}">Register</a> or <a href="{login_url}">login</a> to subscribe to events.'|trans({register_url: path('register'), login_url: path('login')})|raw }}
+                {{ '<register>Register</register> or <login>login</login> to subscribe to events.'|trans_html({register: {tag: 'a', attr: {href: path('register')}}, login: {tag: 'a', attr: {href: path('login')}}}) }}
             </p>
         {% endif %}
         {{ include(view.template, {events: events}) }}

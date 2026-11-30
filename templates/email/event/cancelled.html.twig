@@ -2,7 +2,7 @@
 {% import 'email/_macros.html.twig' as email %}
 
 {% block body %}
-    <p>{{ 'Unfortunately <strong>{event}</strong> on {date}, which you subscribed to, has been cancelled.'|trans({event: event.name|e, date: event.startDate|fdate_time})|raw }}</p>
+    <p>{{ 'Unfortunately <strong>{event}</strong> on {date}, which you subscribed to, has been cancelled.'|trans_html(html_tags, {event: event.name, date: event.startDate|fdate_time}) }}</p>
     {{ email.button(url('event_event_show', event.routeParameters), 'View event'|trans) }}
 {% endblock %}
 

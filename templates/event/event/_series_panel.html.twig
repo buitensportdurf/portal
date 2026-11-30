@@ -4,7 +4,7 @@
     <div class="card-body py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <i class="fas fa-redo text-info"></i>
-            {{ 'Part of <a href="{url}">{series}</a>'|trans({url: path('event_recurring_event_show', {id: series.id}), series: series|e})|raw }}
+            {{ 'Part of <link>{series}</link>'|trans_html({link: {tag: 'a', attr: {href: path('event_recurring_event_show', {id: series.id})}}}, {series: series}) }}
             <span class="text-muted">({{ series|recurrence_text }})</span>
             {% if event.overriddenFields %}
                 <div class="small text-muted">

@@ -2,7 +2,7 @@
 {% import 'email/_macros.html.twig' as email %}
 
 {% block body %}
-    <p>{{ 'A reminder: <strong>{event}</strong> is coming up and you are subscribed.'|trans({event: event.name|e})|raw }}</p>
+    <p>{{ 'A reminder: <strong>{event}</strong> is coming up and you are subscribed.'|trans_html(html_tags, {event: event.name}) }}</p>
     {{ include('email/event/_details.html.twig') }}
     <p>{{ "Can't make it anymore? Please unsubscribe on the event page, so the organisers know."|trans }}</p>
     {{ email.button(url('event_event_show', event.routeParameters), 'View event'|trans) }}

@@ -3,6 +3,6 @@
 {% set title %}{{ 'Email settings'|trans }}{% endset %}
 
 {% block body %}
-    <p>{{ 'Choose which emails we send to <strong>{email}</strong> about events you subscribed to.'|trans({email: user.email|e})|raw }}</p>
+    <p>{{ 'Choose which emails we send to <strong>{email}</strong> about events you subscribed to.'|trans_html(html_tags, {email: user.email}) }}</p>
     {{ form(form) }}
 {% endblock %}

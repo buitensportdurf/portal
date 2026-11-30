@@ -3,7 +3,7 @@
 '(guest: € {price})': '(gast: € {price})'
 '(no subscribers)': '(geen aanmeldingen)'
 '(they have subscribers, so they stay visible as cancelled)': '(daar zijn aanmeldingen voor, dus ze blijven zichtbaar als geannuleerd)'
-'<a href="{register_url}">Register</a> or <a href="{login_url}">login</a> to subscribe to events.': '<a href="{register_url}">Registreer</a> of <a href="{login_url}">log in</a> om je aan te melden voor activiteiten.'
+'<register>Register</register> or <login>login</login> to subscribe to events.': '<register>Registreer</register> of <login>log in</login> om je aan te melden voor activiteiten.'
 '<strong>Cancels {count, plural, one {# upcoming event} other {# upcoming events}}</strong> that have subscribers:': '<strong>Annuleert {count, plural, one {# komende activiteit} other {# komende activiteiten}}</strong> met aanmeldingen:'
 '<strong>Deletes {count, plural, one {# upcoming event} other {# upcoming events}}</strong> without subscribers.': '<strong>Verwijdert {count, plural, one {# komende activiteit} other {# komende activiteiten}}</strong> zonder aanmeldingen.'
 '<strong>{event}</strong>, which you subscribed to, has changed:': '<strong>{event}</strong>, waarvoor je je hebt aangemeld, is gewijzigd:'
@@ -25,7 +25,7 @@ Administration: Beheer
 'After this, the committee activates your account; you will get an email when you can log in.': 'Daarna activeert de commissie je account; je krijgt een e-mail zodra je kunt inloggen.'
 'All events': 'Alle activiteiten'
 'All upcoming events': 'Alle komende activiteiten'
-'Already a member? <a href="{url}">Log in</a> instead.': 'Al lid? <a href="{url}">Log dan in</a>.'
+'Already a member? <link>Log in</link> instead.': 'Al lid? <link>Log dan in</link>.'
 'Also sets the time of every occurrence': 'Bepaalt ook de tijd van elke activiteit in de reeks'
 Amount: Aantal
 'and {count} more': 'en nog {count}'
@@ -42,7 +42,7 @@ Back: Terug
 'Back to list': 'Terug naar overzicht'
 'Back to {event}': 'Terug naar {event}'
 'Branch:': 'Branch:'
-'Button not working? Copy this link: <a href="{url}" style="color: #6c757d; word-break: break-all;">{url}</a>': 'Werkt de knop niet? Kopieer deze link: <a href="{url}" style="color: #6c757d; word-break: break-all;">{url}</a>'
+'Button not working? Copy this link: <link>{url}</link>': 'Werkt de knop niet? Kopieer deze link: <link>{url}</link>'
 'By tag': 'Per tag'
 Calendars: "Agenda's"
 "Can't make it anymore? Please unsubscribe on the event page, so the organisers know.": 'Kun je toch niet? Meld je dan af op de pagina van de activiteit, zodat de organisatie het weet.'
@@ -71,7 +71,7 @@ Copy: Kopiëren
 'Copy URL': 'URL kopiëren'
 'Could not load the preview.': 'Het voorbeeld kon niet worden geladen.'
 'Create account': 'Account aanmaken'
-'Create an account for the Buitensport Durf member portal. Already have one? <a href="{url}">Log in</a>.': 'Maak een account aan voor het ledenportaal van Buitensport Durf. Heb je er al een? <a href="{url}">Log in</a>.'
+'Create an account for the Buitensport Durf member portal. Already have one? <link>Log in</link>.': 'Maak een account aan voor het ledenportaal van Buitensport Durf. Heb je er al een? <link>Log in</link>.'
 'Create Event': 'Activiteit aanmaken'
 'Create new': 'Nieuwe aanmaken'
 'Create Question {question}': 'Vraag aanmaken {question}'
@@ -156,7 +156,7 @@ First: Eerste
 'Fix the form to see the preview.': 'Verbeter het formulier om het voorbeeld te zien.'
 'For the website and the emails we send you': 'Voor de website en de e-mails die we je sturen'
 'Forgot password?': 'Wachtwoord vergeten?'
-'Forgot your password? <a href="{url}" style="color: #32373c;">Reset it here</a>.': 'Wachtwoord vergeten? <a href="{url}" style="color: #32373c;">Stel het hier opnieuw in</a>.'
+'Forgot your password? <link>Reset it here</link>.': 'Wachtwoord vergeten? <link>Stel het hier opnieuw in</link>.'
 Fourth: Vierde
 Free: Gratis
 Friday: Vrijdag
@@ -179,7 +179,7 @@ guest: gast
 Image: Afbeelding
 'It explains the next steps. New accounts are activated by the committee, usually within a few days; you will get an email when that has happened.': 'Daarin staan de volgende stappen. Nieuwe accounts worden door de commissie geactiveerd, meestal binnen een paar dagen; je krijgt een e-mail zodra dat is gebeurd.'
 'Keeps {count, plural, one {# past event} other {# past events}} as standalone events.': 'Houdt {count, plural, one {# eerdere activiteit} other {# eerdere activiteiten}} als losse activiteiten.'
-'Kind regards,<br>The Durf Portal Team': 'Groeten,<br>Het team van het Durf-portaal'
+'Kind regards,<br/>The Durf Portal Team': 'Groeten,<br/>Het team van het Durf-portaal'
 Language: Taal
 Last: Laatste
 'Last date': 'Laatste datum'
@@ -223,7 +223,7 @@ Never: Nooit
 'None selected: the weekday of the first occurrence': 'Niets gekozen: de weekdag van de eerste keer'
 'Not logged in': 'Niet ingelogd'
 Note: Opmerking
-'Nothing arrived after a few minutes? Check your spam folder or <a href="{url}">try again</a>.': 'Na een paar minuten nog niets ontvangen? Kijk in je spammap of <a href="{url}">probeer het opnieuw</a>.'
+'Nothing arrived after a few minutes? Check your spam folder or <link>try again</link>.': 'Na een paar minuten nog niets ontvangen? Kijk in je spammap of <link>probeer het opnieuw</link>.'
 'Nothing arrived after a few minutes? Check your spam folder, or make sure the address is right and try again.': 'Na een paar minuten nog niets ontvangen? Kijk in je spammap, of controleer het adres en probeer het opnieuw.'
 'Nothing changed': 'Niets gewijzigd'
 'Now impersonating {name}': 'Je kijkt nu mee als {name}'
@@ -234,7 +234,7 @@ Note: Opmerking
 'Only want to join one event? Many events also let you subscribe as a guest, without an account.': 'Wil je maar aan één activiteit meedoen? Voor veel activiteiten kun je je ook als gast aanmelden, zonder account.'
 Open: Open
 'Open for guests': 'Open voor gasten'
-'Part of <a href="{url}">{series}</a>': 'Onderdeel van <a href="{url}">{series}</a>'
+'Part of <link>{series}</link>': 'Onderdeel van <link>{series}</link>'
 Password: Wachtwoord
 'Past events': 'Eerdere activiteiten'
 'Past events ({count})': 'Eerdere activiteiten ({count})'
@@ -249,7 +249,7 @@ Publish: Publiceren
 Published: Gepubliceerd
 Question: Vraag
 Questions: Vragen
-'recalculated, e.g. <s class="text-muted">{old}</s> → {new}': 'herberekend, bijv. <s class="text-muted">{old}</s> → {new}'
+'recalculated, e.g. <s>{old}</s> → {new}': 'herberekend, bijv. <s>{old}</s> → {new}'
 Recurring: Terugkerend
 'Recurring events': 'Terugkerende activiteiten'
 Register: Registreren
@@ -350,7 +350,7 @@ Third: Derde
 'This will hide "{event}" from regular users. Events with subscribers cannot be unpublished.': 'Dit verbergt "{event}" voor gewone gebruikers. Activiteiten met aanmeldingen kun je niet depubliceren.'
 'This will make "{event}" visible to all users and allow subscriptions.': 'Dit maakt "{event}" zichtbaar voor alle gebruikers en opent het aanmelden.'
 Thursday: Donderdag
-'To change more events, edit <a href="{following_url}">this and following events</a> or <a href="{series_url}">the whole series</a>.': 'Wil je meer activiteiten wijzigen? Bewerk dan <a href="{following_url}">deze en volgende activiteiten</a> of <a href="{series_url}">de hele reeks</a>.'
+'To change more events, edit <following>this and following events</following> or <series>the whole series</series>.': 'Wil je meer activiteiten wijzigen? Bewerk dan <following>deze en volgende activiteiten</following> of <series>de hele reeks</series>.'
 'To subscribe user': 'Aan te melden gebruiker'
 'Toggle navigation': 'Navigatie tonen/verbergen'
 'Too many registrations from your network, please try again later.': 'Te veel registraties vanaf je netwerk, probeer het later opnieuw.'

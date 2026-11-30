@@ -4,8 +4,8 @@
 
 {% block body %}
     <p>
-        {{ 'Subscribe to <strong>{event}</strong> without an account. Enter your name and email and we send you a link to finish subscribing.'|trans({event: event|e})|raw }}
-        {{ 'Already a member? <a href="{url}">Log in</a> instead.'|trans({url: path('login', {_target_path: path('event_subscription_subscribe', {id: event.id})})|e})|raw }}
+        {{ 'Subscribe to <strong>{event}</strong> without an account. Enter your name and email and we send you a link to finish subscribing.'|trans_html(html_tags, {event: event}) }}
+        {{ 'Already a member? <link>Log in</link> instead.'|trans_html({link: {tag: 'a', attr: {href: path('login', {_target_path: path('event_subscription_subscribe', {id: event.id})})}}}) }}
     </p>
     {{ form(form) }}
 {% endblock %}
