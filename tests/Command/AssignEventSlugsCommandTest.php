@@ -88,6 +88,19 @@ class AssignEventSlugsCommandTest extends TestCase
         self::assertSame('bouwdag-2026', $event->slug);
     }
 
+    public function testSeriesGetsThePlainNameBeforeAnOlderEvent(): void
+    {
+        $event = $this->event('Bouwdag', '2024-01-06');
+        $series = new RecurringEvent();
+        $series->name = 'Bouwdag';
+        $series->startDate = new DateTimeImmutable('2024-03-02');
+
+        $this->runCommand([$event], [$series]);
+
+        self::assertSame('bouwdag', $series->slug);
+        self::assertSame('bouwdag-2024', $event->slug);
+    }
+
     public function testNothingToDo(): void
     {
         $tester = $this->runCommand([], []);

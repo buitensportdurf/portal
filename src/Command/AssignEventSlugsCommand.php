@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Entity\Event\BaseEvent;
+use App\Entity\Event\Event;
 use App\Repository\Event\EventRepository;
 use App\Repository\Event\RecurringEventRepository;
 use App\Slug\SlugAssigner;
@@ -38,8 +39,9 @@ class AssignEventSlugsCommand extends Command
             [...$this->series->findBy(['slug' => null]), ...$this->events->findBy(['slug' => null, 'recurringEvent' => null])],
             SlugAssigner::needsSlug(...),
         ));
-        // Oldest first, so when names repeat the first event gets the plain name
-        usort($missing, fn(BaseEvent $a, BaseEvent $b) => [$a->startDate, $a->id] <=> [$b->startDate, $b->id]);
+        // Series first: their link is the one shared week after week. Then events oldest first, so
+        // when names repeat the later ones get the date, as new events do.
+        usort($missing, fn(BaseEvent $a, BaseEvent $b) => [$a instanceof Event, $a->startDate, $a->id] <=> [$b instanceof Event, $b->startDate, $b->id]);
 
         foreach ($missing as $event) {
             $this->assigner->assign($event);
