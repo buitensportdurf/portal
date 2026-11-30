@@ -3,14 +3,16 @@
 {% set title %}{{ 'Login'|trans }}{% endset %}
 
 {% block body %}
+    {% if app.user %}
+        {# Outside the login form: the logout button is a form of its own #}
+        <div class="mb-3 d-flex align-items-center gap-2 flex-wrap">
+            {{ 'You are already logged in as {name}.'|trans({name: app.user}) }}
+            {{ logout_button('Logout'|trans, attr: {class: 'btn btn-sm btn-outline-secondary'}, formAttr: {class: 'd-inline m-0'}) }}
+        </div>
+    {% endif %}
     <form action="{{ path('login') }}" method="post">
         {% if error %}
             <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
-        {% if app.user %}
-            <div class="mb-3">
-                {{ 'You are already logged in as {name}, <a href="{url}">Logout</a>'|trans({name: app.user|e, url: path('_logout_main')})|raw }}
-            </div>
         {% endif %}
 
         <label for="inputUsername">{{ 'Username or email'|trans }}</label>

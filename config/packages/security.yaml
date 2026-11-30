@@ -20,6 +20,8 @@ security:
       # Also on every request, so disabling an account logs it out right away instead of at its next login
       user_checker_on_refresh: true
       logout:
+        # Only as a POST with a token (logout_button()), so another site can't log members out
+        enable_csrf: true
       form_login:
         login_path: login
         check_path: login

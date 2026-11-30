@@ -393,7 +393,7 @@ Yearly: Yearly
 years: years
 'Yes': 'Yes'
 'You already have an account': 'You already have an account'
-'You are already logged in as {name}, <a href="{url}">Logout</a>': 'You are already logged in as {name}, <a href="{url}">Logout</a>'
+'You are already logged in as {name}.': 'You are already logged in as {name}.'
 'You are already logged in, redirected you to the homepage': 'You are already logged in, redirected you to the homepage'
 'You are already subscribed.': 'You are already subscribed.'
 'You are subscribed': 'You are subscribed'

@@ -393,7 +393,7 @@ Yearly: Jaarlijks
 years: jaar
 'Yes': Ja
 'You already have an account': 'Je hebt al een account'
-'You are already logged in as {name}, <a href="{url}">Logout</a>': 'Je bent al ingelogd als {name}, <a href="{url}">Uitloggen</a>'
+'You are already logged in as {name}.': 'Je bent al ingelogd als {name}.'
 'You are already logged in, redirected you to the homepage': 'Je bent al ingelogd, je bent doorgestuurd naar de homepage'
 'You are already subscribed.': 'Je bent al aangemeld.'
 'You are subscribed': 'Je bent aangemeld'
