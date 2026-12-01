@@ -17,6 +17,8 @@ class EmailNotificationsType extends AbstractType
             'class' => EmailNotification::class,
             'multiple' => true,
             'expanded' => true,
+            // Shown as switches: each one is on or off
+            'label_attr' => ['class' => 'checkbox-switch'],
             'required' => false,
             'label' => t('Email me about events I subscribed to'),
             'choice_label' => fn(EmailNotification $notification) => $notification->label(),

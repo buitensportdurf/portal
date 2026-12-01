@@ -17,6 +17,8 @@ class PushNotificationsType extends AbstractType
             'class' => PushNotification::class,
             'multiple' => true,
             'expanded' => true,
+            // Shown as switches: each one is on or off
+            'label_attr' => ['class' => 'checkbox-switch'],
             'required' => false,
             'label' => t('Push notifications on my devices'),
             'choice_label' => fn(PushNotification $notification) => $notification->label(),
