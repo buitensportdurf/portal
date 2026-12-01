@@ -81,6 +81,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
     }
 
+    /**
+     * Stored as the switched-on notifications, so push stays off until the member turns it on.
+     *
+     * @var list<string>
+     */
+    #[ORM\Column(options: ['default' => '[]'])]
+    private array $enabledPush = [];
+
+    /**
+     * @var list<PushNotification>
+     */
+    public array $pushNotifications {
+        get => array_values(array_filter(
+            PushNotification::cases(),
+            fn(PushNotification $notification) => in_array($notification->value, $this->enabledPush, true),
+        ));
+        set(array $value) {
+            $this->enabledPush = array_values(array_map(fn(PushNotification $notification) => $notification->value, $value));
+        }
+    }
+
     public function __construct()
     {
         $this->groups = new ArrayCollection();
@@ -94,6 +115,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function wantsEmail(EmailNotification $notification): bool
     {
         return !in_array($notification->value, $this->disabledEmails, true);
+    }
+
+    public function wantsPush(PushNotification $notification): bool
+    {
+        return in_array($notification->value, $this->enabledPush, true);
     }
 
     public function isActive(): bool

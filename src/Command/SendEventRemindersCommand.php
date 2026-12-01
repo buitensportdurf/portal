@@ -4,6 +4,8 @@ namespace App\Command;
 
 use App\Entity\EmailNotification;
 use App\Entity\Event\EventSubscription;
+use App\Entity\PushNotification;
+use App\Push\PushSender;
 use App\Repository\Event\EventRepository;
 use App\Service\SubscriptionMailer;
 use DateTimeImmutable;
@@ -28,6 +30,7 @@ class SendEventRemindersCommand extends Command
     public function __construct(
         private readonly EventRepository        $repository,
         private readonly SubscriptionMailer     $mailer,
+        private readonly PushSender             $pushSender,
         private readonly EntityManagerInterface $em,
         #[Autowire(env: 'bool:EVENT_REMINDERS_ENABLED')]
         private readonly bool                   $enabled = false,
@@ -55,7 +58,8 @@ class SendEventRemindersCommand extends Command
         $rows = [];
         foreach ($this->repository->findNeedingReminder(new DateTimeImmutable(self::AHEAD)) as $event) {
             $subscriptions = $event->getEventSubscriptions()->filter(
-                fn(EventSubscription $subscription) => $this->mailer->wants($subscription, EmailNotification::Reminder),
+                fn(EventSubscription $subscription) => $this->mailer->wants($subscription, EmailNotification::Reminder)
+                    || $subscription->createdUser?->wantsPush(PushNotification::Reminder),
             );
             $rows[] = [$event->name, $event->startDate->format('Y-m-d H:i'), $subscriptions->count()];
             if ($dryRun) {
@@ -63,6 +67,9 @@ class SendEventRemindersCommand extends Command
             }
             foreach ($subscriptions as $subscription) {
                 $this->mailer->sendReminder($subscription);
+                if ($subscription->createdUser !== null) {
+                    $this->pushSender->remind($subscription->createdUser, $event);
+                }
             }
             $event->reminderSentAt = new DateTimeImmutable();
             $this->em->flush();

@@ -5,6 +5,7 @@ namespace App\Tests\Entity;
 use App\Entity\EmailNotification;
 use App\Entity\Group;
 use App\Entity\Language;
+use App\Entity\PushNotification;
 use App\Entity\User;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Ulid;
@@ -19,6 +20,27 @@ class UserTest extends TestCase
         $user->password = 'hashed';
 
         return $user;
+    }
+
+    // --- Push notifications ---
+
+    public function testPushNotificationsAreOffByDefault(): void
+    {
+        $user = $this->createUser();
+
+        self::assertSame([], $user->pushNotifications);
+        self::assertFalse($user->wantsPush(PushNotification::Reminder));
+        self::assertFalse($user->wantsPush(PushNotification::EventChanged));
+    }
+
+    public function testTurningOnOnePushNotification(): void
+    {
+        $user = $this->createUser();
+        $user->pushNotifications = [PushNotification::EventChanged];
+
+        self::assertSame([PushNotification::EventChanged], $user->pushNotifications);
+        self::assertTrue($user->wantsPush(PushNotification::EventChanged));
+        self::assertFalse($user->wantsPush(PushNotification::Reminder));
     }
 
     // --- Email notifications ---

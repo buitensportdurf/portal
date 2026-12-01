@@ -19,7 +19,10 @@
 </head>
 <body class="bg-light">
 {{ include('base/navbar.html.twig') }}
-{% if app.user %}{{ include('base/install_hint.html.twig') }}{% endif %}
+{% if app.user %}
+    {{ include('base/install_hint.html.twig') }}
+    {% if push_public_key %}{{ include('base/push.html.twig') }}{% endif %}
+{% endif %}
 
 <div class="container">
     <div class="row">

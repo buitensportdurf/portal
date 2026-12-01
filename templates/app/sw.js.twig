@@ -6,9 +6,13 @@
  * - Pages always come from the network: they are about the member and hold CSRF tokens. Without
  *   a connection the offline page is shown instead.
  * - Everything else is left to the browser.
+ * - Push notifications (PushSender) are shown with the Durf icon; tapping one opens its page.
  */
 const CACHE = 'durf-{{ version }}';
 const OFFLINE = '{{ path('app_offline') }}';
+const ICON = '{{ asset('images/app/icon-192.png') }}';
+// Android shows the small status bar icon as a silhouette
+const BADGE = '{{ asset('images/app/badge-96.png') }}';
 
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
@@ -60,4 +64,36 @@ self.addEventListener('fetch', event => {
     } else if (request.mode === 'navigate') {
         event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE)) ?? Response.error()));
     }
+});
+
+self.addEventListener('push', event => {
+    let message;
+    try {
+        message = event.data.json();
+    } catch {
+        message = {title: 'Durf', body: event.data?.text() ?? '', url: '/'};
+    }
+    event.waitUntil(self.registration.showNotification(message.title, {
+        body: message.body,
+        icon: ICON,
+        badge: BADGE,
+        tag: message.tag,
+        data: {url: message.url},
+    }));
+});
+
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const url = event.notification.data?.url ?? '/';
+    event.waitUntil((async () => {
+        // An open window of the portal goes to the page instead of a second one opening
+        for (const client of await self.clients.matchAll({type: 'window', includeUncontrolled: true})) {
+            if (new URL(client.url).origin === self.location.origin && 'navigate' in client) {
+                await client.focus();
+                return client.navigate(url);
+            }
+        }
+
+        return self.clients.openWindow(url);
+    })());
 });

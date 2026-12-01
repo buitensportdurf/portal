@@ -3,9 +3,11 @@
 namespace App\Security;
 
 use App\Entity\User;
+use App\Repository\Security\PushSubscriptionRepository;
 use App\Repository\Security\RememberMeTokenRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\RememberMe\RememberMeDetails;
 use Symfony\Component\Security\Http\RememberMe\RememberMeHandlerInterface;
@@ -22,6 +24,8 @@ readonly class RememberedDevices
 
     public function __construct(
         private RememberMeTokenRepository  $tokens,
+        private PushSubscriptionRepository $pushSubscriptions,
+        private RequestStack               $requestStack,
         #[Autowire(service: 'security.authenticator.remember_me_handler.main')]
         private RememberMeHandlerInterface $rememberMe,
     ) {}
@@ -44,11 +48,19 @@ readonly class RememberedDevices
 
     /**
      * After a password change: logs every other device out, and gives this one a new cookie, as
-     * the old one stops working with the new password.
+     * the old one stops working with the new password. Its push notifications move along.
      */
     public function keepOnlyThisDevice(User $user): void
     {
-        $this->tokens->deleteForUser($user);
+        $session = $this->requestStack->getSession();
+        $before = $session->get(self::SESSION_KEY);
+        // Stores the new device in the session (RememberMeTokenProvider)
         $this->rememberMe->createRememberMeCookie($user);
+        $after = $session->get(self::SESSION_KEY);
+
+        if (is_string($before) && is_string($after) && $before !== $after) {
+            $this->pushSubscriptions->moveDevice($before, $after);
+        }
+        $this->tokens->deleteForUser($user, is_string($after) ? $after : null);
     }
 }

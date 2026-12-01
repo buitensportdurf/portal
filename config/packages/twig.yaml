@@ -4,6 +4,8 @@ twig:
     form_themes: ['form/theme.html.twig']
     globals:
         main_website: "%main_website%"
+        # Empty while push notifications are off (see PushSender)
+        push_public_key: '%env(VAPID_PUBLIC_KEY)%'
         # The tags the translations may use with trans_html; templates merge their links into it
         html_tags:
             strong: { tag: 'strong' }

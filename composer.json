@@ -16,6 +16,7 @@
         "league/commonmark": "^2.4",
         "league/flysystem-bundle": "^3.2",
         "league/html-to-markdown": "^5.1",
+        "minishlink/web-push": "^11.0",
         "rlanvin/php-rrule": "^3.0",
         "sentry/sentry-symfony": "^5.9",
         "symfony/asset-mapper": "8.2.*",

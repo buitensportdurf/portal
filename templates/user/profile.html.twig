@@ -23,6 +23,23 @@
         </div>
         <div class="col-sm">
             <h3>{{ 'Change profile'|trans }}</h3>
+            {% if push_public_key %}
+                {# Filled in by assets/js/push.js #}
+                <div class="card card-body mb-3" data-push-device
+                     data-text-on="{{ 'Notifications are on for this device.'|trans }}"
+                     data-text-off="{{ 'Notifications are off for this device.'|trans }}"
+                     data-text-blocked="{{ 'Notifications are blocked for this site in your browser settings.'|trans }}"
+                     data-text-unsupported="{{ 'This browser cannot receive notifications.'|trans }}"
+                     data-text-install-first="{{ 'On an iPhone or iPad, install the app first (Share, then Add to Home Screen) to get notifications.'|trans }}"
+                     data-text-turn-on="{{ 'Turn on'|trans }}"
+                     data-text-turn-off="{{ 'Turn off'|trans }}">
+                    <h5 class="card-title">{{ 'Notifications on this device'|trans }}</h5>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span data-push-device-status></span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-push-device-button hidden></button>
+                    </div>
+                </div>
+            {% endif %}
             {{ form(form) }}
         </div>
     </div>

@@ -3,6 +3,7 @@
 namespace App\Recurrence\Plan;
 
 use App\Entity\EmailNotification;
+use App\Entity\PushNotification;
 use App\Entity\Event\Event;
 use App\Entity\User;
 use App\Recurrence\SeriesField;
@@ -31,7 +32,7 @@ final readonly class OccurrenceChange
     }
 
     /**
-     * Subscribers who want to hear about changes.
+     * Subscribers who want to hear about changes, by email or push notification.
      *
      * @return list<User>
      */
@@ -40,12 +41,12 @@ final readonly class OccurrenceChange
         $users = [];
         foreach ($this->event?->getEventSubscriptions() ?? [] as $subscription) {
             $user = $subscription->createdUser;
-            if ($user?->email && $user->wantsEmail(EmailNotification::EventChanged)) {
-                $users[] = $user;
+            if ($user !== null && (($user->email && $user->wantsEmail(EmailNotification::EventChanged)) || $user->wantsPush(PushNotification::EventChanged))) {
+                $users[$user->getUserIdentifier()] = $user;
             }
         }
 
-        return $users;
+        return array_values($users);
     }
 
     /**

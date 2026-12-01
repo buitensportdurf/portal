@@ -6,3 +6,4 @@ import './styles/app.css';
 // Bootstrap's data attributes (dropdowns, collapse, dismissible alerts)
 import 'bootstrap';
 import './js/app-install.js';
+import './js/push.js';

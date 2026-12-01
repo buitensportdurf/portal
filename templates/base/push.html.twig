@@ -1,0 +1,14 @@
+{# Settings for assets/js/push.js, and the question it asks once when the installed app first opens #}
+<div class="container" data-push
+     data-key="{{ push_public_key }}"
+     data-token="{{ csrf_token('push') }}"
+     data-subscribe-url="{{ path('user_push_subscribe') }}"
+     data-unsubscribe-url="{{ path('user_push_unsubscribe') }}"
+     data-status-url="{{ path('user_push_status') }}">
+    <div class="alert alert-primary my-2" role="dialog" aria-labelledby="push-ask-title" data-push-ask hidden>
+        <strong id="push-ask-title">{{ 'Get notifications?'|trans }}</strong>
+        <p class="mb-2 small">{{ 'A reminder before events you go to, and a message when one moves or is cancelled. You can change this in your profile.'|trans }}</p>
+        <button type="button" class="btn btn-sm btn-primary" data-push-ask-yes>{{ 'Yes, please'|trans }}</button>
+        <button type="button" class="btn btn-sm btn-link" data-push-ask-no>{{ 'No, thanks'|trans }}</button>
+    </div>
+</div>

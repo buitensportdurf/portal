@@ -2,6 +2,8 @@
 
 namespace App\Recurrence;
 
+use App\Entity\EmailNotification;
+use App\Push\PushSender;
 use App\Recurrence\Plan\ChangeType;
 use App\Recurrence\Plan\OccurrenceChange;
 use App\Service\EmailFactory;
@@ -10,7 +12,8 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 
 /**
- * Tells subscribers their event moved, changed location or was cancelled.
+ * Tells subscribers their event moved, changed location or was cancelled: by email and push
+ * notification, as each of them wants.
  */
 readonly class SubscriberNotifier
 {
@@ -18,6 +21,7 @@ readonly class SubscriberNotifier
         private MailerInterface $mailer,
         private EmailFactory $emailFactory,
         private LoggerInterface $logger,
+        private PushSender $pushSender,
     ) {}
 
     public function notify(OccurrenceChange $change): void
@@ -29,6 +33,10 @@ readonly class SubscriberNotifier
         ));
 
         foreach ($change->recipients() as $user) {
+            $this->pushSender->eventChanged($user, $event, $change->type === ChangeType::Cancel);
+            if (!$user->email || !$user->wantsEmail(EmailNotification::EventChanged)) {
+                continue;
+            }
             $email = $change->type === ChangeType::Cancel
                 ? $this->emailFactory->eventCancelled($user, $event)
                 : $this->emailFactory->eventChanged($user, $event, $changes);

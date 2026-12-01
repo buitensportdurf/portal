@@ -4,6 +4,7 @@ namespace App\Form\User;
 
 use App\Entity\User;
 use App\Form\LocaleType;
+use App\Push\PushSender;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -23,6 +24,10 @@ use function Symfony\Component\Translation\t;
  */
 class ProfileType extends AbstractType
 {
+    public function __construct(
+        private readonly PushSender $pushSender,
+    ) {}
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -54,8 +59,11 @@ class ProfileType extends AbstractType
                 'help' => t('Needed to change your email or password'),
             ])
             ->add('emailNotifications', EmailNotificationsType::class)
-            ->add('save', SubmitType::class, ['label' => t('Save')])
         ;
+        if ($this->pushSender->isEnabled()) {
+            $builder->add('pushNotifications', PushNotificationsType::class);
+        }
+        $builder->add('save', SubmitType::class, ['label' => t('Save')]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
