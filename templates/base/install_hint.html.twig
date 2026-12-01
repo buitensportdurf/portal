@@ -1,0 +1,16 @@
+{# Shown by assets/js/app-install.js on phones where the portal can be installed and isn't yet #}
+<div class="container" data-install-hint hidden>
+    <div class="alert alert-info alert-dismissible d-flex align-items-center gap-2 my-2 small" role="status">
+        <img src="{{ asset('images/app/icon-192.png') }}" alt="" width="32" height="32" class="rounded">
+        <div class="flex-grow-1">
+            <span data-install-variant="prompt" hidden>
+                {{ 'Install the Durf app for quick access to events, also when you are on the go.'|trans }}
+                <button type="button" class="btn btn-sm btn-primary ms-1" data-install-button>{{ 'Install'|trans }}</button>
+            </span>
+            <span data-install-variant="ios" hidden>
+                {{ 'Install the Durf app: tap <share>Share</share>, then <strong>Add to Home Screen</strong>.'|trans_html({share: {tag: 'span', attr: {class: 'install-share'}}}|merge(html_tags)) }}
+            </span>
+        </div>
+        <button type="button" class="btn-close" data-install-dismiss aria-label="{{ 'Close'|trans }}"></button>
+    </div>
+</div>

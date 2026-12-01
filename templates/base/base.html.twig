@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% if title is defined %}{{ title }}{% else %}{{ 'Durf member portal'|trans }}{% endif %}</title>
-    <link rel="shortcut icon" type="image/jpg" href="/favicon.svg">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    {# Installable as an app (see AppController) #}
+    <link rel="manifest" href="{{ path('app_manifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/app/apple-touch-icon.png') }}">
+    <meta name="apple-mobile-web-app-title" content="Durf">
+    <meta name="theme-color" content="#ffffff">
     {% block head %}{% endblock %}
 
     {% block css %}{% endblock %}
@@ -13,6 +19,7 @@
 </head>
 <body class="bg-light">
 {{ include('base/navbar.html.twig') }}
+{% if app.user %}{{ include('base/install_hint.html.twig') }}{% endif %}
 
 <div class="container">
     <div class="row">

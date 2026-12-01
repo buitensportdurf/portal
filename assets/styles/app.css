@@ -97,3 +97,15 @@ h1, h2, h3, h4, h5, h6 {
 .icon {
     vertical-align: -0.125em;
 }
+
+/* The iOS share icon in front of "Share" in the install hint */
+.install-share::before {
+    content: '';
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: .15em;
+    vertical-align: -0.125em;
+    background: currentColor;
+    mask: url('../icons/bi/box-arrow-up.svg') center / contain no-repeat;
+}

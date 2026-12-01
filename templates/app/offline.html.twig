@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'No connection'|trans }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    {{ importmap('app') }}
+</head>
+<body class="bg-light">
+<div class="container py-5 text-center" style="max-width: 32rem">
+    <img src="{{ asset('images/app/icon-192.png') }}" alt="" width="96" height="96" class="mb-4">
+    <h1 class="h3">{{ 'No connection'|trans }}</h1>
+    <p class="text-muted">{{ 'The portal needs the internet to show events. Check your connection and try again.'|trans }}</p>
+    <button type="button" class="btn btn-primary" onclick="location.reload()">{{ 'Try again'|trans }}</button>
+</div>
+</body>
+</html>

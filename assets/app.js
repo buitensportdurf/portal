@@ -5,3 +5,4 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './styles/app.css';
 // Bootstrap's data attributes (dropdowns, collapse, dismissible alerts)
 import 'bootstrap';
+import './js/app-install.js';

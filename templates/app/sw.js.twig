@@ -1,0 +1,63 @@
+/*
+ * Service worker of the Durf portal (version {{ version }}).
+ *
+ * - Assets (/assets/…) have their content hash in their name, so a cached copy is always right:
+ *   they come from the cache, and from the network the first time.
+ * - Pages always come from the network: they are about the member and hold CSRF tokens. Without
+ *   a connection the offline page is shown instead.
+ * - Everything else is left to the browser.
+ */
+const CACHE = 'durf-{{ version }}';
+const OFFLINE = '{{ path('app_offline') }}';
+
+self.addEventListener('install', event => {
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE);
+        const response = await fetch(OFFLINE, {cache: 'no-store'});
+        const html = await response.clone().text();
+        await cache.put(OFFLINE, response);
+        // The offline page's own CSS, JS and images: its href and src attributes, and the values
+        // in its import map (the keys look like paths too, but are names)
+        const assets = new Set([...html.matchAll(/(?:href=|src=|:\s*)"(\/assets\/[^"]+)"/g)].map(match => match[1]));
+        // One by one: an asset that fails is fetched again when a page needs it
+        await Promise.allSettled([...assets].map(url => cache.add(url)));
+        await self.skipWaiting();
+    })());
+});
+
+self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+        for (const name of await caches.keys()) {
+            if (name.startsWith('durf-') && name !== CACHE) {
+                await caches.delete(name);
+            }
+        }
+        await self.clients.claim();
+    })());
+});
+
+self.addEventListener('fetch', event => {
+    const request = event.request;
+    const url = new URL(request.url);
+    if (request.method !== 'GET' || url.origin !== self.location.origin) {
+        return;
+    }
+
+    if (url.pathname.startsWith('/assets/')) {
+        event.respondWith((async () => {
+            const cached = await caches.match(request);
+            if (cached) {
+                return cached;
+            }
+            const response = await fetch(request);
+            if (response.ok) {
+                const cache = await caches.open(CACHE);
+                await cache.put(request, response.clone());
+            }
+
+            return response;
+        })());
+    } else if (request.mode === 'navigate') {
+        event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE)) ?? Response.error()));
+    }
+});

@@ -1,0 +1,17 @@
+{{ {
+    id: path('home'),
+    name: 'Durf member portal'|trans,
+    short_name: 'Durf',
+    description: 'Events of Buitensport Durf: sign up, see who is going and get reminders.'|trans,
+    lang: app.request.locale,
+    start_url: path('home'),
+    scope: '/',
+    display: 'standalone',
+    background_color: '#f8f9fa',
+    theme_color: '#ffffff',
+    icons: [
+        {src: asset('images/app/icon-192.png'), sizes: '192x192', type: 'image/png', purpose: 'any'},
+        {src: asset('images/app/icon-512.png'), sizes: '512x512', type: 'image/png', purpose: 'any'},
+        {src: asset('images/app/icon-maskable-512.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+    ],
+}|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_PRETTY_PRINT'))|raw }}
