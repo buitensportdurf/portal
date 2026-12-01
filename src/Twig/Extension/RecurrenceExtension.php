@@ -5,11 +5,9 @@ namespace App\Twig\Extension;
 use App\Entity\Event\RecurringEvent;
 use App\Recurrence\OccurrenceCalculator;
 use App\Recurrence\Offset;
-use DateTimeImmutable;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
-use Twig\TwigFunction;
 
 class RecurrenceExtension extends AbstractExtension
 {
@@ -26,13 +24,6 @@ class RecurrenceExtension extends AbstractExtension
         ];
     }
 
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('next_occurrences', $this->nextOccurrences(...)),
-        ];
-    }
-
     /**
      * The rule in words, in the current locale.
      */
@@ -41,13 +32,5 @@ class RecurrenceExtension extends AbstractExtension
         $text = OccurrenceCalculator::describe($series, $this->translator->getLocale());
 
         return $capitalize ? mb_ucfirst($text) : $text;
-    }
-
-    /**
-     * @return list<DateTimeImmutable>
-     */
-    public function nextOccurrences(RecurringEvent $series, int $limit = 5): array
-    {
-        return OccurrenceCalculator::next($series, new DateTimeImmutable(), $limit);
     }
 }

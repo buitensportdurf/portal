@@ -129,8 +129,7 @@ class RecurringEvent extends BaseEvent
     public function currentOccurrence(?DateTimeImmutable $now = null): ?Event
     {
         $now ??= new DateTimeImmutable();
-        $events = $this->getEvents()->toArray();
-        usort($events, fn(Event $a, Event $b) => $a->startDate <=> $b->startDate);
+        $events = $this->occurrencesByStart();
         $visible = array_values(array_filter($events, fn(Event $event) => $event->published && !$event->isCancelled()));
 
         foreach ([$visible, $events] as $candidates) {
@@ -145,6 +144,33 @@ class RecurringEvent extends BaseEvent
         }
 
         return null;
+    }
+
+    /**
+     * The next occurrence that has not started and is not cancelled, as stored: with its own date
+     * when it was moved. Unpublished occurrences only count while the series itself is a draft.
+     */
+    public function nextOccurrence(?DateTimeImmutable $now = null): ?Event
+    {
+        $now ??= new DateTimeImmutable();
+        foreach ($this->occurrencesByStart() as $event) {
+            if ($event->startDate >= $now && !$event->isCancelled() && ($event->published || !$this->published)) {
+                return $event;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<Event>
+     */
+    private function occurrencesByStart(): array
+    {
+        $events = $this->getEvents()->toArray();
+        usort($events, fn(Event $a, Event $b) => $a->startDate <=> $b->startDate);
+
+        return $events;
     }
 
     public function endFor(DateTimeImmutable $start): DateTimeImmutable

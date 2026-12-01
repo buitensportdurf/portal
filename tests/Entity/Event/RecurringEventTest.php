@@ -184,4 +184,70 @@ class RecurringEventTest extends TestCase
         self::assertSame([$future], array_values($series->getFutureEvents()->toArray()));
         self::assertSame([$past], array_values($series->getPastEvents()->toArray()));
     }
+
+    // --- Next occurrence ---
+
+    public function testNextOccurrenceUsesTheStoredDateOfAMovedOccurrence(): void
+    {
+        // Planned on Monday the 8th by the rule, moved to Thursday the 10th
+        $series = $this->createRecurringEvent();
+        $series->addEvent($moved = $this->createEvent('2026-12-10 19:00'));
+        $moved->occurrenceStart = new DateTimeImmutable('2026-12-08 18:00');
+        $series->addEvent($this->createEvent('2026-12-15 18:00'));
+
+        self::assertSame($moved, $series->nextOccurrence(new DateTimeImmutable('2026-12-02')));
+    }
+
+    public function testNextOccurrenceComesInStartOrder(): void
+    {
+        $series = $this->createRecurringEvent();
+        $series->addEvent($this->createEvent('2026-12-15 18:00'));
+        $series->addEvent($first = $this->createEvent('2026-12-08 18:00'));
+
+        self::assertSame($first, $series->nextOccurrence(new DateTimeImmutable('2026-12-02')));
+    }
+
+    public function testNextOccurrenceSkipsPastStartedAndCancelledOccurrences(): void
+    {
+        $series = $this->createRecurringEvent();
+        $series->addEvent($this->createEvent('2026-12-01 18:00'));
+        $series->addEvent($this->createEvent('2026-12-08 18:00'));
+        $series->addEvent($cancelled = $this->createEvent('2026-12-15 18:00'));
+        $series->addEvent($next = $this->createEvent('2026-12-22 18:00'));
+        $cancelled->cancelledAt = new DateTimeImmutable();
+
+        // The one of the 8th has started, but is not over yet
+        self::assertSame($next, $series->nextOccurrence(new DateTimeImmutable('2026-12-08 18:30')));
+    }
+
+    public function testNextOccurrenceOfAPublishedSeriesSkipsUnpublishedOccurrences(): void
+    {
+        $series = $this->createRecurringEvent();
+        $series->published = true;
+        $series->addEvent($hidden = $this->createEvent('2026-12-08 18:00'));
+        $series->addEvent($next = $this->createEvent('2026-12-15 18:00'));
+        $hidden->published = false;
+        $next->published = true;
+
+        self::assertSame($next, $series->nextOccurrence(new DateTimeImmutable('2026-12-02')));
+    }
+
+    public function testNextOccurrenceOfADraftSeriesCountsUnpublishedOccurrences(): void
+    {
+        $series = $this->createRecurringEvent();
+        $series->published = false;
+        $series->addEvent($next = $this->createEvent('2026-12-08 18:00'));
+        $next->published = false;
+
+        self::assertSame($next, $series->nextOccurrence(new DateTimeImmutable('2026-12-02')));
+    }
+
+    public function testSeriesThatIsOverHasNoNextOccurrence(): void
+    {
+        $series = $this->createRecurringEvent();
+        $series->addEvent($this->createEvent('2026-12-01 18:00'));
+
+        self::assertNull($series->nextOccurrence(new DateTimeImmutable('2026-12-02')));
+        self::assertNull($this->createRecurringEvent()->nextOccurrence());
+    }
 }
