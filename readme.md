@@ -17,16 +17,19 @@ Members sign up for events, organisers plan them, and everyone gets them in thei
   else is coming.
 - **Email**: subscription confirmations, reminders, and notices when an event changes or is cancelled. Members choose
   which ones they get.
-- **Accounts**: registration with email verification, password reset, and groups with roles.
+- **App**: installable on phones (Android and iOS) as a web app, with an offline page. Push notifications for
+  reminders and changes are off until a member turns them on; the installed app asks once.
+- **Accounts**: registration with email verification, password reset, and groups with roles. Members stay logged in
+  for a year per device, and can see and log out their devices.
 - **Admin** (EasyAdmin) for users, groups, tags, events and subscriptions.
 - **Languages**: Dutch (default) and English, picked from the browser and remembered per user.
 
 ## Tech stack
 
-- PHP 8.4+ and Symfony 8.1
+- PHP 8.4+ and Symfony 8.2
 - Doctrine ORM on MariaDB 11.8 (MySQL works too)
-- Twig with Bootstrap 5 and Font Awesome from a CDN (no asset build step)
-- EasyAdmin, eluceo/ical, rlanvin/php-rrule, VichUploader with Flysystem
+- Twig with Bootstrap 5 and Bootstrap Icons, served through AssetMapper (no Node or build step)
+- EasyAdmin, eluceo/ical, rlanvin/php-rrule, VichUploader with Flysystem, minishlink/web-push
 - Sentry SDK, reporting to a self-hosted Bugsink
 - Deployer for deployments
 
@@ -101,6 +104,8 @@ Set these in `.env.local` (locally) or in `shared/.env.local` on the server. The
 | `MAILER_FROM`             | Sender address of all mail                                                     |
 | `COMMISSION_EMAIL`        | Gets a mail for every new account; empty to switch off                         |
 | `EVENT_REMINDERS_ENABLED` | `1` to send event reminders (the cron job does nothing while this is `0`)      |
+| `VAPID_PUBLIC_KEY`        | Push notifications; make the pair with `app:push:vapid-keys`. Empty: no push   |
+| `VAPID_PRIVATE_KEY`       | The secret half of that pair                                                   |
 | `SENTRY_DSN`              | Where errors are reported; leave it out locally                                |
 
 ## Development
@@ -108,6 +113,9 @@ Set these in `.env.local` (locally) or in `shared/.env.local` on the server. The
 ```bash
 bin/phpunit                           # run the tests (no database needed)
 bin/console app:test:mail <username>  # send a test mail to a user
+bin/console app:push:test <username>  # send a test push notification to a user's devices
+bin/console importmap:require <pkg>   # add a JS/CSS package, then `composer pin-assets`
+bin/console ux:icons:import bi:<name> # store a Bootstrap icon in assets/icons
 bin/console doctrine:migrations:diff  # create a migration after changing an entity
 ```
 
@@ -125,7 +133,9 @@ bin/console app:events:send-reminders      # mail subscribers of events starting
 | `src/Controller`          | Pages; `Admin/` holds the EasyAdmin CRUD controllers         |
 | `src/Entity`              | Doctrine entities; events, subscriptions and tags in `Event/` |
 | `src/Recurrence`          | Recurring events: series rules, planning and syncing         |
-| `src/Security/Voter`      | Who may see, edit and subscribe to what                      |
+| `src/Security`            | Logged-in devices (remember-me tokens); `Voter/`: who may see, edit and subscribe to what |
+| `src/Push`                | Sending push notifications                                   |
+| `assets`                  | CSS, JS, icons and images, served through AssetMapper        |
 | `src/Slug`                | Event links: generating, checking and resolving slugs        |
 | `src/Service`             | Calendar building, email, and the other shared bits          |
 | `templates`               | Twig templates; mails in `email/`                            |
@@ -161,7 +171,8 @@ Production is deployed with [Deployer](https://deployer.org) from your own machi
 dep deploy -n
 ```
 
-This deploys the `master` branch from GitHub, so push first. It installs the dependencies, runs the
+This deploys the `master` branch from GitHub, so push first. It installs the dependencies, downloads
+the importmap packages and checks them against `assets/vendor.sha256`, compiles the assets, runs the
 migrations, gives events without a link one (`app:events:assign-slugs`), switches to the new release
 and updates the cron jobs. `var/log`, `var/sessions`,
 `public/uploads` and `.env.local` are kept between releases.
