@@ -279,6 +279,29 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     time_based_uuid_node?: scalar|Param|null,
  *     uuid47_secret?: scalar|Param|null, // A high-entropy secret used by the "uuid47_transformer" service. Defaults to the "kernel.secret" parameter; the service is not registered when neither is defined. // Default: null
  * }
+ * @psalm-type AssetMapperConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     paths?: Param|string|array<string, scalar|Param|null>,
+ *     excluded_patterns?: list<scalar|Param|null>,
+ *     exclude_dotfiles?: bool|Param, // If true, any files starting with "." will be excluded from the asset mapper. // Default: true
+ *     server?: bool|Param, // If true, a "dev server" will return the assets from the public directory (true in "debug" mode only by default). // Resolved at compile time // Default: "%kernel.debug%"
+ *     public_prefix?: scalar|Param|null, // The public path where the assets will be written to (and served from when "server" is true). // Resolved at compile time // Default: "/assets/"
+ *     metadata_dir?: scalar|Param|null, // The directory where "asset-map:compile" writes manifest.json, importmap.json and entrypoint.*.json. These files are read by PHP only, so they do not need to be exposed to the browser. // Default: null
+ *     missing_import_mode?: "strict"|"warn"|"ignore"|Param|null, // Behavior if an asset cannot be found when imported from JavaScript or CSS files - e.g. "import './non-existent.js'". "strict" means an exception is thrown, "warn" means a warning is logged, "ignore" means the import is left as-is. Defaults to "strict" in debug mode and to "warn" otherwise. // Default: null
+ *     extensions?: array<string, scalar|Param|null>,
+ *     importmap_path?: scalar|Param|null, // The path of the importmap.php file. // Default: "%kernel.project_dir%/importmap.php"
+ *     importmap_polyfill?: scalar|Param|null, // The importmap name that will be used to load the polyfill. Set to false to disable. // Default: "es-module-shims"
+ *     importmap_entries?: "all"|"reachable"|Param, // Which entries end up in the rendered importmap: "all" of them, or only the ones "reachable" from the rendered entrypoints (their eager and lazy import chains) plus the polyfill. // Default: "all"
+ *     importmap_script_attributes?: array<string, scalar|Param|null>,
+ *     importmap_integrity_algorithms?: list<"sha256"|"sha384"|"sha512"|Param>,
+ *     vendor_dir?: scalar|Param|null, // The directory to store JavaScript vendors. // Default: "%kernel.project_dir%/assets/vendor"
+ *     minimum_release_age?: int|Param, // Minimum age in seconds a package version must have to be considered when checking for updates (0 disables the check). Enabling it makes update checks download the full npm metadata document, which is larger than the abbreviated one. // Default: 0
+ *     precompress?: bool|array{ // Precompress assets with Brotli, Zstandard and gzip.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         formats?: list<scalar|Param|null>,
+ *         extensions?: list<scalar|Param|null>,
+ *     },
+ * }
  * @psalm-type RateLimiterConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     builder?: array{ // Configuration for the RateLimiterBuilder service.
@@ -301,6 +324,121 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             amount?: int|Param, // Amount of tokens to add each interval. // Default: 1
  *         },
  *         anchor_at?: scalar|Param|null, // Aligns the "fixed_window" policy to a calendar (e.g. "2024-01-05 00:00:00 UTC" combined with `interval: 1 month` resets the counter on the 5th of each month). UTC if not specified. // Default: null
+ *     }>,
+ * }
+ * @psalm-type HttpClientConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     max_host_connections?: int|Param, // The maximum number of connections to a single host.
+ *     recorder?: bool|array{ // Record HTTP exchanges into HAR files and replay them in tests (see RecorderHttpClient).
+ *         enabled?: bool|Param|null, // Defaults to true when "framework.test" is enabled, to false otherwise. // Resolved at compile time // Default: null
+ *         redactor?: scalar|Param|null, // Service id of a RedactorInterface; when set, "redact" and "redact_except" are ignored. // Resolved at compile time // Default: null
+ *         redact?: list<scalar|Param|null>,
+ *         redact_except?: list<scalar|Param|null>,
+ *     },
+ *     default_options?: array{
+ *         vars?: array<string, mixed>,
+ *         headers?: array<string, mixed>,
+ *         max_redirects?: int|Param, // The maximum number of redirects to follow.
+ *         http_version?: scalar|Param|null, // The default HTTP version, typically 1.1 or 2.0, leave to null for the best version.
+ *         resolve?: array<string, scalar|Param|null>,
+ *         proxy?: scalar|Param|null, // The URL of the proxy to pass requests through or null for automatic detection.
+ *         no_proxy?: scalar|Param|null, // A comma separated list of hosts that do not require a proxy to be reached.
+ *         timeout?: float|Param, // The idle timeout, defaults to the "default_socket_timeout" ini parameter.
+ *         max_duration?: float|Param, // The maximum execution time for the request+response as a whole.
+ *         max_connect_duration?: float|Param, // The maximum duration allowed for DNS + TCP + TLS connection; a value lower than or equal to 0 means unlimited.
+ *         bindto?: scalar|Param|null, // A network interface name, IP address, a host name or a UNIX socket to bind to.
+ *         verify_peer?: bool|Param, // Indicates if the peer should be verified in a TLS context.
+ *         verify_host?: bool|Param, // Indicates if the host should exist as a certificate common name.
+ *         cafile?: scalar|Param|null, // A certificate authority file.
+ *         capath?: scalar|Param|null, // A directory that contains multiple certificate authority files.
+ *         local_cert?: scalar|Param|null, // A PEM formatted certificate file.
+ *         local_pk?: scalar|Param|null, // A private key file.
+ *         passphrase?: scalar|Param|null, // The passphrase used to encrypt the "local_pk" file.
+ *         ciphers?: scalar|Param|null, // A list of TLS ciphers separated by colons, commas or spaces (e.g. "RC3-SHA:TLS13-AES-128-GCM-SHA256"...).
+ *         peer_fingerprint?: array{ // Associative array: hashing algorithm => hash(es).
+ *             sha1?: mixed,
+ *             pin-sha256?: mixed,
+ *             md5?: mixed,
+ *         },
+ *         crypto_method?: scalar|Param|null, // The minimum version of TLS to accept; must be one of STREAM_CRYPTO_METHOD_TLSv*_CLIENT constants.
+ *         extra?: array<string, mixed>,
+ *         rate_limiter?: scalar|Param|null, // Rate limiter name to use for throttling requests. // Resolved at compile time // Default: null
+ *         caching?: bool|array{ // Caching configuration.
+ *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *             cache_pool?: string|Param, // The taggable cache pool to use for storing the responses. // Resolved at compile time // Default: "cache.http_client"
+ *             shared?: bool|Param, // Indicates whether the cache is shared (public) or private. // Default: true
+ *             max_ttl?: int|Param, // The maximum TTL (in seconds) allowed for cached responses. // Default: 86400
+ *         },
+ *         retry_failed?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *             base_uris?: Param|string|list<string|Param>,
+ *             retry_strategy?: scalar|Param|null, // service id to override the retry strategy. // Resolved at compile time // Default: null
+ *             http_codes?: Param|int|string|array<string, array{ // Default: []
+ *                 code?: int|Param,
+ *                 methods?: Param|string|list<string|Param>,
+ *             }>,
+ *             max_retries?: int|Param, // Default: 3
+ *             delay?: int|Param, // Time in ms to delay (or the initial value when multiplier is used). // Default: 1000
+ *             multiplier?: float|Param, // If greater than 1, delay will grow exponentially for each retry: delay * (multiple ^ retries). // Default: 2
+ *             max_delay?: int|Param, // Max time in ms that a retry should ever be delayed (0 = infinite). // Default: 0
+ *             jitter?: float|Param, // Randomness in percent (between 0 and 1) to apply to the delay. // Default: 0.1
+ *         },
+ *     },
+ *     mock_response_factory?: scalar|Param|null, // `true` to always return empty 200 responses, or the id of the service to use to generate mock responses - which should be either an invokable or an iterable. // Resolved at compile time
+ *     scoped_clients?: array<string, Param|string|array{ // Default: []
+ *         scope?: scalar|Param|null, // The regular expression that the request URL must match before adding the other options. When none is provided, the base URI is used instead. The regular expression should end with a "/", for example "https://api\.github\.com/", so that it doesn't match other hosts.
+ *         base_uri?: scalar|Param|null, // The URI to resolve relative URLs, following rules in RFC 3985, section 2.
+ *         auth_basic?: scalar|Param|null, // An HTTP Basic authentication "username:password".
+ *         auth_bearer?: scalar|Param|null, // A token enabling HTTP Bearer authorization.
+ *         auth_ntlm?: scalar|Param|null, // A "username:password" pair to use Microsoft NTLM authentication (requires the cURL extension).
+ *         query?: array<string, scalar|Param|null>,
+ *         mock_response_factory?: scalar|Param|null, // `true` to always return empty 200 responses, `false` to disable mocking, or the id of the service to use to generate mock responses (invokable or iterable). // Resolved at compile time
+ *         headers?: array<string, mixed>,
+ *         max_redirects?: int|Param, // The maximum number of redirects to follow.
+ *         http_version?: scalar|Param|null, // The default HTTP version, typically 1.1 or 2.0, leave to null for the best version.
+ *         resolve?: array<string, scalar|Param|null>,
+ *         proxy?: scalar|Param|null, // The URL of the proxy to pass requests through or null for automatic detection.
+ *         no_proxy?: scalar|Param|null, // A comma separated list of hosts that do not require a proxy to be reached.
+ *         timeout?: float|Param, // The idle timeout, defaults to the "default_socket_timeout" ini parameter.
+ *         max_duration?: float|Param, // The maximum execution time for the request+response as a whole.
+ *         max_connect_duration?: float|Param, // The maximum duration allowed for DNS + TCP + TLS connection; a value lower than or equal to 0 means unlimited.
+ *         bindto?: scalar|Param|null, // A network interface name, IP address, a host name or a UNIX socket to bind to.
+ *         verify_peer?: bool|Param, // Indicates if the peer should be verified in a TLS context.
+ *         verify_host?: bool|Param, // Indicates if the host should exist as a certificate common name.
+ *         cafile?: scalar|Param|null, // A certificate authority file.
+ *         capath?: scalar|Param|null, // A directory that contains multiple certificate authority files.
+ *         local_cert?: scalar|Param|null, // A PEM formatted certificate file.
+ *         local_pk?: scalar|Param|null, // A private key file.
+ *         passphrase?: scalar|Param|null, // The passphrase used to encrypt the "local_pk" file.
+ *         ciphers?: scalar|Param|null, // A list of TLS ciphers separated by colons, commas or spaces (e.g. "RC3-SHA:TLS13-AES-128-GCM-SHA256"...).
+ *         peer_fingerprint?: array{ // Associative array: hashing algorithm => hash(es).
+ *             sha1?: mixed,
+ *             pin-sha256?: mixed,
+ *             md5?: mixed,
+ *         },
+ *         crypto_method?: scalar|Param|null, // The minimum version of TLS to accept; must be one of STREAM_CRYPTO_METHOD_TLSv*_CLIENT constants.
+ *         extra?: array<string, mixed>,
+ *         rate_limiter?: scalar|Param|null, // Rate limiter name to use for throttling requests. // Resolved at compile time // Default: null
+ *         caching?: bool|array{ // Caching configuration.
+ *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *             cache_pool?: string|Param, // The taggable cache pool to use for storing the responses. // Resolved at compile time // Default: "cache.http_client"
+ *             shared?: bool|Param, // Indicates whether the cache is shared (public) or private. // Default: true
+ *             max_ttl?: int|Param, // The maximum TTL (in seconds) allowed for cached responses. // Default: 86400
+ *         },
+ *         retry_failed?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *             base_uris?: Param|string|list<string|Param>,
+ *             retry_strategy?: scalar|Param|null, // service id to override the retry strategy. // Resolved at compile time // Default: null
+ *             http_codes?: Param|int|string|array<string, array{ // Default: []
+ *                 code?: int|Param,
+ *                 methods?: Param|string|list<string|Param>,
+ *             }>,
+ *             max_retries?: int|Param, // Default: 3
+ *             delay?: int|Param, // Time in ms to delay (or the initial value when multiplier is used). // Default: 1000
+ *             multiplier?: float|Param, // If greater than 1, delay will grow exponentially for each retry: delay * (multiple ^ retries). // Default: 2
+ *             max_delay?: int|Param, // Max time in ms that a retry should ever be delayed (0 = infinite). // Default: 0
+ *             jitter?: float|Param, // Randomness in percent (between 0 and 1) to apply to the delay. // Default: 0.1
+ *         },
  *     }>,
  * }
  * @psalm-type MailerConfig = bool|array{
@@ -442,7 +580,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     workflows?: mixed,
  *     router?: RouterConfig,
  *     assets?: AssetConfig,
- *     asset_mapper?: mixed,
+ *     asset_mapper?: AssetMapperConfig,
  *     translator?: TranslationConfig,
  *     validation?: ValidationConfig,
  *     serializer?: SerializerConfig,
@@ -455,7 +593,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     semaphore?: mixed,
  *     messenger?: mixed,
  *     scheduler?: mixed,
- *     http_client?: mixed,
+ *     http_client?: HttpClientConfig,
  *     mailer?: MailerConfig,
  *     notifier?: mixed,
  *     rate_limiter?: RateLimiterConfig,
@@ -1902,12 +2040,32 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             enabled?: bool|Param, // Resolved at compile time // Default: true
  *         },
  *         http_client?: bool|array{
- *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
  *         },
  *         console?: array{
  *             excluded_commands?: list<scalar|Param|null>,
  *         },
  *     },
+ * }
+ * @psalm-type UxIconsConfig = array{
+ *     icon_dir?: scalar|Param|null, // The local directory where icons are stored. // Default: "%kernel.project_dir%/assets/icons"
+ *     default_icon_attributes?: array<string, scalar|Param|null>,
+ *     icon_sets?: array<string, array{ // the icon set prefix (e.g. "acme") // Default: []
+ *         path?: scalar|Param|null, // The local icon set directory path. (cannot be used with 'alias')
+ *         alias?: scalar|Param|null, // The remote icon set identifier. (cannot be used with 'path')
+ *         icon_attributes?: array<string, scalar|Param|null>,
+ *         suffixes?: array<string, array{ // The suffix name (e.g. "solid", "20-solid") // Default: []
+ *             icon_attributes?: array<string, scalar|Param|null>,
+ *         }>,
+ *     }>,
+ *     aliases?: array<string, string|Param>,
+ *     iconify?: bool|array{ // Configuration for the remote icon service.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         on_demand?: bool|Param, // Whether to download icons "on demand". // Default: true
+ *         auto_lock?: bool|Param, // Persist "on demand" icons to the local icon directory (see "icon_dir"). Recommended in dev only. Requires "on_demand" to be enabled. // Default: false
+ *         endpoint?: scalar|Param|null, // The endpoint for the Iconify icons API. // Default: "https://api.iconify.design"
+ *     },
+ *     ignore_not_found?: bool|Param, // Ignore error when an icon is not found. Set to 'true' to fail silently. // Default: false
  * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
@@ -1923,7 +2081,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     property_access?: PropertyAccessConfig,
  *     property_info?: PropertyInfoConfig,
  *     uid?: UidConfig,
+ *     asset_mapper?: AssetMapperConfig,
  *     rate_limiter?: RateLimiterConfig,
+ *     http_client?: HttpClientConfig,
  *     mailer?: MailerConfig,
  *     framework?: FrameworkConfig,
  *     doctrine?: DoctrineConfig,
@@ -1936,6 +2096,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     flysystem?: FlysystemConfig,
  *     twig_component?: TwigComponentConfig,
  *     sentry?: SentryConfig,
+ *     ux_icons?: UxIconsConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1950,7 +2111,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
  *         uid?: UidConfig,
+ *         asset_mapper?: AssetMapperConfig,
  *         rate_limiter?: RateLimiterConfig,
+ *         http_client?: HttpClientConfig,
  *         mailer?: MailerConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
@@ -1966,6 +2129,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         flysystem?: FlysystemConfig,
  *         twig_component?: TwigComponentConfig,
  *         sentry?: SentryConfig,
+ *         ux_icons?: UxIconsConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1981,7 +2145,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
  *         uid?: UidConfig,
+ *         asset_mapper?: AssetMapperConfig,
  *         rate_limiter?: RateLimiterConfig,
+ *         http_client?: HttpClientConfig,
  *         mailer?: MailerConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
@@ -1994,6 +2160,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         flysystem?: FlysystemConfig,
  *         twig_component?: TwigComponentConfig,
  *         sentry?: SentryConfig,
+ *         ux_icons?: UxIconsConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -2009,7 +2176,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
  *         uid?: UidConfig,
+ *         asset_mapper?: AssetMapperConfig,
  *         rate_limiter?: RateLimiterConfig,
+ *         http_client?: HttpClientConfig,
  *         mailer?: MailerConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
@@ -2023,6 +2192,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         flysystem?: FlysystemConfig,
  *         twig_component?: TwigComponentConfig,
  *         sentry?: SentryConfig,
+ *         ux_icons?: UxIconsConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

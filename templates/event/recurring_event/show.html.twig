@@ -16,13 +16,13 @@
     <div class="card mb-4">
         <div class="card-body">
             <p class="fs-5 mb-1">
-                <i class="fas fa-redo fa-fw"></i>
+                {{ ux_icon('bi:arrow-repeat') }}
                 {{ recurringEvent|recurrence_text(true)|trans }},
                 {{ recurringEvent.startDate|date('H:i') }}–{{ recurringEvent.endDate|date('H:i') }}
                 {% if not recurringEvent.published %}<span class="badge bg-secondary">{{ 'Draft'|trans }}</span>{% endif %}
             </p>
             <p class="text-muted mb-0 small">
-                <i class="fas fa-map-marker-alt fa-fw"></i> {{ recurringEvent.location }}
+                {{ ux_icon('bi:geo-alt') }} {{ recurringEvent.location }}
                 &middot; {{ 'Subscriptions open {when}'|trans({when: recurringEvent.subscriptionOpenOffset|offset_text('right away'|trans)|trans}) }}
                 &middot; {{ 'deadline {when}'|trans({when: recurringEvent.subscriptionDeadlineOffset|offset_text('at the start'|trans)|trans}) }}
                 {% if recurringEvent.exceptionDates %}
@@ -32,7 +32,7 @@
             {% if recurringEvent.slug %}
                 {% set link = url('event_event_show', recurringEvent.routeParameters) %}
                 <p class="text-muted mb-0 small">
-                    <i class="fas fa-link fa-fw"></i> <a href="{{ link }}">{{ link }}</a>
+                    {{ ux_icon('bi:link-45deg') }} <a href="{{ link }}">{{ link }}</a>
                     &middot; {{ 'always leads to the next event'|trans }}
                 </p>
             {% endif %}

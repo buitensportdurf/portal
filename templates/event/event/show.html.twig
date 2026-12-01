@@ -83,7 +83,7 @@
 {% block body %}
     {% if event.cancelled %}
         <div class="alert alert-danger">
-            <i class="fas fa-ban"></i> {{ 'This event has been cancelled.'|trans }}
+            {{ ux_icon('bi:slash-circle') }} {{ 'This event has been cancelled.'|trans }}
         </div>
     {% endif %}
     {% if event.recurringEvent and is_granted('ROLE_EVENT_RECURRING') %}
@@ -91,7 +91,7 @@
     {% endif %}
     {% if not event.published %}
         <div class="alert alert-secondary">
-            <i class="fas fa-eye-slash"></i> {{ 'This event is a draft and not visible to regular users.'|trans }}
+            {{ ux_icon('bi:eye-slash') }} {{ 'This event is a draft and not visible to regular users.'|trans }}
         </div>
     {% endif %}
     <div class="row g-4">

@@ -47,11 +47,14 @@ enum EventView: string
         };
     }
 
+    /**
+     * The name of a UX icon: render it with ux_icon().
+     */
     public function icon(): string
     {
         return match ($this) {
-            self::Cards => 'fas fa-th-large',
-            self::List => 'fas fa-list',
+            self::Cards => 'bi:grid',
+            self::List => 'bi:list-ul',
         };
     }
 

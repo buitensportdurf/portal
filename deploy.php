@@ -70,6 +70,19 @@ task('database:assign-slugs', function () {
     run('{{bin/php}} {{bin/console}} app:events:assign-slugs {{console_options}}');
 });
 
+// assets/vendor is not committed: the importmap packages are downloaded on every deploy, then
+// every asset is written to public/assets with a content hash in its name for cache busting.
+desc('Download importmap packages');
+task('assets:importmap', fn() => run('{{bin/php}} {{bin/console}} importmap:install {{console_options}}'));
+
+// The downloads must match the checksums committed in assets/vendor.sha256, so a changed file on
+// the CDN stops the deploy. Refresh them with `composer pin-assets` after changing importmap.php.
+desc('Verify importmap packages');
+task('assets:verify', fn() => run('cd {{release_path}}/assets/vendor && sha256sum --check --strict --quiet ../vendor.sha256'));
+
+desc('Compile versioned assets');
+task('assets:compile', fn() => run('{{bin/php}} {{bin/console}} asset-map:compile {{console_options}}'));
+
 desc('Transfers information about current git commit to server');
 task('deployment:log', function () { //https://stackoverflow.com/questions/59686270/how-to-log-deployments-in-deployer
     $branch = parse('{{branch}}');
@@ -104,6 +117,9 @@ desc('Deploy project');
 task('deploy', [
     'deploy:prepare',
     'deploy:vendors',
+    'assets:importmap',
+    'assets:verify',
+    'assets:compile',
     // Before the cache is warmed: the container reads release.json when it
     // is compiled, to tell Sentry which release is running.
     'deployment:log',

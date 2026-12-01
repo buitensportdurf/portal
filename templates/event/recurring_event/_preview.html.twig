@@ -3,7 +3,7 @@
 {% set Field = enum('App\\Recurrence\\SeriesField') %}
 {% macro subscribers(change) %}
     {% if change.subscriberCount > 0 %}
-        <span class="badge bg-warning text-dark ms-1" title="{{ 'Subscribers'|trans }}"><i class="fas fa-users"></i> {{ change.subscriberCount }}</span>
+        <span class="badge bg-warning text-dark ms-1" title="{{ 'Subscribers'|trans }}">{{ ux_icon('bi:people') }} {{ change.subscriberCount }}</span>
     {% endif %}
 {% endmacro %}
 
@@ -39,7 +39,7 @@
 {% else %}
     {% if plan.splitAt %}
         <div class="alert alert-info small py-2">
-            <i class="fas fa-code-branch"></i>
+            {{ ux_icon('bi:signpost-split') }}
             {{ 'Splits the series: events before <strong>{date}</strong> keep the current settings, a new series takes over from that date.'|trans_html(html_tags, {date: plan.splitAt|fdate_short}) }}
         </div>
     {% endif %}
@@ -59,7 +59,7 @@
     {% set notifications = plan.notifications %}
     {% if notifications %}
         <div class="alert alert-warning small py-2">
-            <i class="fas fa-envelope"></i>
+            {{ ux_icon('bi:envelope') }}
             {{ '{subscribers, plural, one {# subscriber} other {# subscribers}} of {events, plural, one {# event} other {# events}} get an email about the change (unless you switch that off below).'|trans({subscribers: plan.notifiedSubscriberCount, events: notifications|length}) }}
         </div>
     {% endif %}
@@ -72,7 +72,7 @@
         {% set moves = plan.ofType(Type.Move) %}
         {% if moves %}
             <li class="mb-2">
-                <i class="fas fa-arrows-alt-h fa-fw text-primary"></i> <strong>{{ '{count} moved'|trans({count: moves|length}) }}</strong>
+                {{ ux_icon('bi:arrow-left-right', {class: 'icon text-primary'}) }} <strong>{{ '{count} moved'|trans({count: moves|length}) }}</strong>
                 <ul>
                     {% for change in moves|slice(0, 6) %}
                         {% set schedule = change.change(Field.Schedule) %}
@@ -91,7 +91,7 @@
 
         {% for group in plan.groupedUpdates %}
             <li class="mb-2">
-                <i class="fas fa-pen fa-fw text-primary"></i> <strong>{{ '{count} updated'|trans({count: group.occurrences|length}) }}</strong>
+                {{ ux_icon('bi:pencil', {class: 'icon text-primary'}) }} <strong>{{ '{count} updated'|trans({count: group.occurrences|length}) }}</strong>
                 <ul>
                     {% for change in group.changes %}
                         <li>
@@ -113,7 +113,7 @@
         {% set creates = plan.ofType(Type.Create) %}
         {% if creates %}
             <li class="mb-2">
-                <i class="fas fa-plus fa-fw text-success"></i> <strong>{{ '{count} new'|trans({count: creates|length}) }}</strong>
+                {{ ux_icon('bi:plus-lg', {class: 'icon text-success'}) }} <strong>{{ '{count} new'|trans({count: creates|length}) }}</strong>
                 <ul>{{ _self.date_list(creates) }}</ul>
             </li>
         {% endif %}
@@ -121,7 +121,7 @@
         {% set cancels = plan.ofType(Type.Cancel) %}
         {% if cancels %}
             <li class="mb-2">
-                <i class="fas fa-ban fa-fw text-danger"></i> <strong>{{ '{count} cancelled'|trans({count: cancels|length}) }}</strong>
+                {{ ux_icon('bi:slash-circle', {class: 'icon text-danger'}) }} <strong>{{ '{count} cancelled'|trans({count: cancels|length}) }}</strong>
                 <span class="text-muted">{{ '(they have subscribers, so they stay visible as cancelled)'|trans }}</span>
                 <ul>{{ _self.date_list(cancels) }}</ul>
             </li>
@@ -130,7 +130,7 @@
         {% set deletes = plan.ofType(Type.Delete) %}
         {% if deletes %}
             <li class="mb-2">
-                <i class="fas fa-trash fa-fw text-danger"></i> <strong>{{ '{count} deleted'|trans({count: deletes|length}) }}</strong>
+                {{ ux_icon('bi:trash', {class: 'icon text-danger'}) }} <strong>{{ '{count} deleted'|trans({count: deletes|length}) }}</strong>
                 <span class="text-muted">{{ '(no subscribers)'|trans }}</span>
                 <ul>{{ _self.date_list(deletes) }}</ul>
             </li>
@@ -139,7 +139,7 @@
         {% set kept = plan.keptOverrides %}
         {% if kept %}
             <li class="mb-2">
-                <i class="fas fa-lock fa-fw text-secondary"></i> <strong>{{ '{count, plural, one {# keeps its own settings} other {# keep their own settings}}'|trans({count: kept|length}) }}</strong>
+                {{ ux_icon('bi:lock', {class: 'icon text-secondary'}) }} <strong>{{ '{count, plural, one {# keeps its own settings} other {# keep their own settings}}'|trans({count: kept|length}) }}</strong>
                 <span class="text-muted">{{ '(customised on the event itself)'|trans }}</span>
                 <ul>
                     {% for change in kept %}

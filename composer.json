@@ -18,6 +18,7 @@
         "league/html-to-markdown": "^5.1",
         "rlanvin/php-rrule": "^3.0",
         "sentry/sentry-symfony": "^5.9",
+        "symfony/asset-mapper": "8.2.*",
         "symfony/console": "*",
         "symfony/dotenv": "*",
         "symfony/flex": "^2",
@@ -32,6 +33,7 @@
         "symfony/serializer": "*",
         "symfony/twig-bundle": "*",
         "symfony/uid": "*",
+        "symfony/ux-icons": "^3.8",
         "symfony/validator": "*",
         "symfony/yaml": "*",
         "twig/extra-bundle": "^3.0",
@@ -85,7 +87,8 @@
     "scripts": {
         "auto-scripts": {
             "cache:clear": "symfony-cmd",
-            "assets:install %PUBLIC_DIR%": "symfony-cmd"
+            "assets:install %PUBLIC_DIR%": "symfony-cmd",
+            "importmap:install": "symfony-cmd"
         },
         "post-install-cmd": [
             "@auto-scripts"
@@ -93,7 +96,8 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "test": "phpunit"
+        "test": "phpunit",
+        "pin-assets": "cd assets/vendor && find . -type f ! -name installed.php | LC_ALL=C sort | xargs sha256sum > ../vendor.sha256"
     },
     "conflict": {
         "symfony/symfony": "*"

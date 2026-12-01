@@ -3,12 +3,12 @@
 <div class="card mb-3 border-info">
     <div class="card-body py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
-            <i class="fas fa-redo text-info"></i>
+            {{ ux_icon('bi:arrow-repeat', {class: 'icon text-info'}) }}
             {{ 'Part of <link>{series}</link>'|trans_html({link: {tag: 'a', attr: {href: path('event_recurring_event_show', {id: series.id})}}}, {series: series}) }}
             <span class="text-muted">({{ series|recurrence_text }})</span>
             {% if event.overriddenFields %}
                 <div class="small text-muted">
-                    <i class="fas fa-lock"></i>
+                    {{ ux_icon('bi:lock') }}
                     {{ 'Customised here, so series changes leave these alone: {fields}'|trans({fields: event.getOverriddenFields|map(f => f.label|trans)|join(', ')}) }}
                 </div>
             {% endif %}

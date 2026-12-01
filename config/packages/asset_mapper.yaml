@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../schema.json
+asset_mapper:
+    # The paths to make available to the asset mapper.
+    paths:
+        - assets/
+    # Checksums for the importmap downloads, checked on deploy; not an asset
+    excluded_patterns:
+        - '*/assets/vendor.sha256'
+    metadata_dir: '%kernel.project_dir%/var/assets'
+    minimum_release_age: 604800

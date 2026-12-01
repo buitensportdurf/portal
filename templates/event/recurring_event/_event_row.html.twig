@@ -10,11 +10,11 @@
         {% if not event.published %}<span class="badge bg-secondary">{{ 'Draft'|trans }}</span>{% endif %}
         {% if event.overriddenFields %}
             <span class="badge bg-light text-dark border" title="{{ 'Customised: {fields}'|trans({fields: event.getOverriddenFields|map(f => f.label|trans)|join(', ')}) }}">
-                <i class="fas fa-lock"></i> {{ '{count} customised'|trans({count: event.overriddenFields|length}) }}
+                {{ ux_icon('bi:lock') }} {{ '{count} customised'|trans({count: event.overriddenFields|length}) }}
             </span>
         {% endif %}
         {% if event.amountOfSubscriptions > 0 %}
-            <span class="badge bg-primary"><i class="fas fa-users"></i> {{ event.amountOfSubscriptions }}</span>
+            <span class="badge bg-primary">{{ ux_icon('bi:people') }} {{ event.amountOfSubscriptions }}</span>
         {% endif %}
     </span>
 </a>

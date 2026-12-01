@@ -21,11 +21,11 @@
             {% endfor %}
         </p>
         <ul class="list-unstyled small mb-2">
-            <li><i class="fas fa-calendar fa-fw"></i> {{ event.startDate ? event.startDate|fdate_time : '' }}</li>
-            <li><i class="fas fa-clock fa-fw"></i> {{ event.duration ? event.duration|time_duration : '' }}</li>
-            <li><i class="fas fa-map-marker-alt fa-fw"></i> {{ event.location }}</li>
+            <li>{{ ux_icon('bi:calendar-event') }} {{ event.startDate ? event.startDate|fdate_time : '' }}</li>
+            <li>{{ ux_icon('bi:clock') }} {{ event.duration ? event.duration|time_duration : '' }}</li>
+            <li>{{ ux_icon('bi:geo-alt') }} {{ event.location }}</li>
             {% if event.amountOfSubscriptions > 0 %}
-                <li><i class="fas fa-users fa-fw"></i> {{ '{count} subscribed'|trans({count: event.amountOfSubscriptions}) }}</li>
+                <li>{{ ux_icon('bi:people') }} {{ '{count} subscribed'|trans({count: event.amountOfSubscriptions}) }}</li>
             {% endif %}
         </ul>
         <p class="card-text small">{{ event.description|truncate(100)|markdown_to_html }}</p>
@@ -48,11 +48,11 @@
             <a class="btn btn-sm btn-success w-100"
                href="{{ path('event_subscription_subscribe', {'id': event.id}) }}">{{ 'Subscribe'|trans }}</a>
         {% elseif event.subscriptionOpenDate and not event.isPastSubscriptionOpenDate %}
-            <small class="text-muted"><i class="fas fa-clock fa-fw"></i> {{ 'Subscriptions open {date}'|trans({date: event.subscriptionOpenDate|fdate_time}) }}</small>
+            <small class="text-muted">{{ ux_icon('bi:clock') }} {{ 'Subscriptions open {date}'|trans({date: event.subscriptionOpenDate|fdate_time}) }}</small>
         {% else %}
             {% set reason = event.getSubscriptionUnavailableReason(app.user) %}
             {% if reason %}
-                <small class="text-muted"><i class="fas fa-info-circle fa-fw"></i> {{ reason|trans }}</small>
+                <small class="text-muted">{{ ux_icon('bi:info-circle') }} {{ reason|trans }}</small>
             {% endif %}
         {% endif %}
     </div>

@@ -70,7 +70,7 @@
                 <li class="nav-item">
                     <a class="nav-link" lang="{{ locale }}" hreflang="{{ locale }}"
                        href="{{ path('locale_switch', {locale: locale, return: app.request.requestUri}) }}">
-                        <i class="fas fa-globe"></i> {{ locale|language_name(locale)|capitalize }}
+                        {{ ux_icon('bi:globe') }} {{ locale|language_name(locale)|capitalize }}
                     </a>
                 </li>
             {% endfor %}

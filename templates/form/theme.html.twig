@@ -22,7 +22,7 @@
         {%- endif -%}
         {%- if download_uri -%}
             <a href="{{ asset_helper is same as(true) ? asset(download_uri) : download_uri }}" download class="btn btn-sm btn-outline-secondary mt-2">
-                <i class="fas fa-download me-1"></i>
+                {{ ux_icon('bi:download', {class: 'icon me-1'}) }}
                 {{ download_label_translation_domain is same as(false) ? download_label : download_label|trans({}, download_label_translation_domain) }}
             </a>
         {%- endif -%}

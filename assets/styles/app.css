@@ -1,4 +1,11 @@
-@import url('https://fonts.cdnfonts.com/css/nal-hand');
+/* Served from here instead of fonts.cdnfonts.com, so it also works offline in the app */
+@font-face {
+    font-family: 'NAL Hand';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: local('NAL Hand'), url('../fonts/nal-hand.woff') format('woff');
+}
 
 :root {
     --durf-dark: #32373c;
@@ -84,4 +91,9 @@ h1, h2, h3, h4, h5, h6 {
 /* Footer */
 .footer-link {
     color: var(--durf-dark);
+}
+
+/* Inline SVG icons (Symfony UX Icons), aligned with the surrounding text */
+.icon {
+    vertical-align: -0.125em;
 }

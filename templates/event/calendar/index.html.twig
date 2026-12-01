@@ -8,14 +8,14 @@
         <span class="input-group-text">{{ label }}</span>
         <input type="text" class="form-control" value="{{ url }}" readonly aria-label="{{ '{label} calendar URL'|trans({label: label}) }}" onfocus="this.select()">
         <button type="button" class="btn btn-outline-secondary" data-copy="{{ url }}" title="{{ 'Copy URL'|trans }}">
-            <i class="fas fa-copy"></i><span class="d-none d-md-inline"> {{ 'Copy'|trans }}</span>
+            {{ ux_icon('bi:copy', {'data-copy-icon': 'copy'}) }}{{ ux_icon('bi:check-lg', {class: 'icon d-none', 'data-copy-icon': 'done'}) }}<span class="d-none d-md-inline"> {{ 'Copy'|trans }}</span>
         </button>
         <a class="btn btn-outline-primary" href="{{ webcal }}" title="{{ 'Subscribe in your calendar app'|trans }}">
-            <i class="fas fa-calendar-plus"></i><span class="d-none d-md-inline"> {{ 'Subscribe to calendar'|trans }}</span>
+            {{ ux_icon('bi:calendar-plus') }}<span class="d-none d-md-inline"> {{ 'Subscribe to calendar'|trans }}</span>
         </a>
         <a class="btn btn-outline-primary" href="https://calendar.google.com/calendar/render?cid={{ webcal|url_encode }}"
            target="_blank" rel="noopener" title="{{ 'Add to Google Calendar'|trans }}">
-            <i class="fab fa-google"></i>
+            {{ ux_icon('bi:google') }}
         </a>
     </div>
 {% endmacro %}
@@ -50,16 +50,19 @@
         document.addEventListener('click', async function (event) {
             const button = event.target.closest('[data-copy]');
             if (!button) return;
-            const icon = button.querySelector('i');
+            const showDone = done => {
+                button.querySelector('[data-copy-icon="copy"]').classList.toggle('d-none', done);
+                button.querySelector('[data-copy-icon="done"]').classList.toggle('d-none', !done);
+            };
             try {
                 await navigator.clipboard.writeText(button.dataset.copy);
-                icon.className = 'fas fa-check';
+                showDone(true);
             } catch (e) {
                 // Clipboard API needs a secure context; fall back to selecting the field
                 button.parentElement.querySelector('input').select();
                 return;
             }
-            setTimeout(() => icon.className = 'fas fa-copy', 1500);
+            setTimeout(() => showDone(false), 1500);
         });
     </script>
 {% endblock %}
