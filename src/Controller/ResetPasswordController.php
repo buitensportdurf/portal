@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Form\ChangePasswordFormType;
 use App\Form\ResetPasswordRequestFormType;
 use App\Repository\ResetPasswordRequestRepository;
+use App\Repository\Security\RememberMeTokenRepository;
 use App\Repository\UserRepository;
 use App\Service\EmailFactory;
 use Doctrine\ORM\EntityManagerInterface;
@@ -83,6 +84,7 @@ class ResetPasswordController extends AbstractController
     public function reset(
         Request                     $request,
         UserPasswordHasherInterface $passwordHasher,
+        RememberMeTokenRepository   $rememberMeTokens,
         string                      $token,
     ): Response
     {
@@ -102,6 +104,8 @@ class ResetPasswordController extends AbstractController
             // Links work once: drop every open request of this user
             $this->repository->removeResetPasswordRequest($resetRequest);
             $this->userRepository->add($user);
+            // Whoever had the old password is logged out on every device
+            $rememberMeTokens->deleteForUser($user);
             $this->mailer->send($this->emailFactory->passwordChanged($user));
 
             $this->addFlash('success', t('Your password has been changed. You can now log in.'));

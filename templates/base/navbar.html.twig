@@ -95,8 +95,9 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         {% if not app.user.guest %}
                             <li><a class="dropdown-item" href="{{ path('user_profile') }}">{{ 'Profile'|trans }}</a></li>
-                            <li><hr class="dropdown-divider"></li>
                         {% endif %}
+                        <li><a class="dropdown-item" href="{{ path('user_devices') }}">{{ 'Logged in devices'|trans }}</a></li>
+                        <li><hr class="dropdown-divider"></li>
                         <li>{{ logout_button('Logout'|trans, attr: {class: 'dropdown-item'}, formAttr: {class: 'm-0'}) }}</li>
                     </ul>
                 </li>

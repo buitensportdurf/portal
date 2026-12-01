@@ -35,9 +35,18 @@ security:
       login_throttling:
         max_attempts: 5
         interval: '15 minutes'
+      # Every login stays for a year on that device (a row per device, see RememberMeToken), so
+      # members can see where they are logged in and log a device out
       remember_me:
         secret: '%kernel.secret%' # required
-        lifetime: 2419200 # 4 weeks in seconds
+        lifetime: !php/const App\Entity\Security\RememberMeToken::LIFETIME
+        always_remember_me: true
+        # A new password logs every other device out
+        signature_properties: ['password']
+        token_provider:
+          service: App\Security\RememberMeTokenProvider
+        # Without this Symfony compares the cookie with the stored value, which is a hash here
+        token_verifier: App\Security\RememberMeTokenProvider
       # Only as a POST with a token to this route (impersonation_button()), so another site can't make an admin switch
       switch_user:
         role: ROLE_ALLOWED_TO_SWITCH

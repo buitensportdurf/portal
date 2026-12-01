@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\EventListener\LocaleListener;
 use App\Form\User\ProfileType;
 use App\Repository\UserRepository;
+use App\Security\RememberedDevices;
 use App\Service\EmailFactory;
 use App\Service\LastRelease;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,6 +41,7 @@ class UserController extends AbstractController
         Request                     $request,
         UserPasswordHasherInterface $userPasswordHasher,
         LastRelease                 $lastRelease,
+        RememberedDevices           $devices,
     ): Response
     {
         /** @var User $user */
@@ -70,6 +72,10 @@ class UserController extends AbstractController
                     $this->addFlash('success', t('Your password has been changed.'));
                 }
                 $this->em->flush();
+                if ($newPassword) {
+                    // Whoever knew the old password is logged out everywhere; this device stays
+                    $devices->keepOnlyThisDevice($user);
+                }
                 $request->getSession()->set(LocaleListener::SESSION_KEY, $user->locale->value);
 
                 if ($changesEmail) {

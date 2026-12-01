@@ -1,0 +1,41 @@
+{% extends 'base/single.column.html.twig' %}
+
+{% set title %}{{ 'Logged in devices'|trans }}{% endset %}
+
+{% block body %}
+    <p class="text-muted">
+        {{ 'You stay logged in for a year on every device you log in on. Log out a device you no longer use, or one you lost.'|trans }}
+    </p>
+
+    {% if tokens is empty %}
+        <p>{{ 'You are not logged in on any device for longer.'|trans }}</p>
+    {% else %}
+        <ul class="list-group mb-3">
+            {% for token in tokens %}
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong>{{ token.deviceName|trans }}</strong>
+                        {% if token.series == current %}<span class="badge bg-success">{{ 'This device'|trans }}</span>{% endif %}
+                        <div class="small text-muted">
+                            {{ 'Logged in {date}'|trans({date: token.createdAt|fdate}) }}
+                            · {{ 'last used {date}'|trans({date: token.lastUsed|fdate}) }}
+                        </div>
+                    </div>
+                    {% if token.series != current %}
+                        <form method="post" action="{{ path('user_devices_logout') }}" class="m-0">
+                            <input type="hidden" name="_token" value="{{ csrf_token('device_logout') }}">
+                            <input type="hidden" name="series" value="{{ token.series }}">
+                            <button class="btn btn-sm btn-outline-danger">{{ 'Log out'|trans }}</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        {% if tokens|length > 1 or (tokens|first).series != current %}
+            <form method="post" action="{{ path('user_devices_logout_others') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('device_logout') }}">
+                <button class="btn btn-outline-danger">{{ 'Log out all other devices'|trans }}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+{% endblock %}
