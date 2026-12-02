@@ -241,8 +241,8 @@
                 </div>
             {% endif %}
 
-            {# Questions card: for members, like the subscribers #}
-            {% if is_granted('ROLE_USER') %}
+            {# Questions card: for members when there are questions, and always for editors, who add them #}
+            {% if is_granted('ROLE_EVENT_EDIT') or (is_granted('ROLE_USER') and event.questions is not empty) %}
                 <div class="card mb-4">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         {{ 'Questions'|trans }}
