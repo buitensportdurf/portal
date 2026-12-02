@@ -20,6 +20,14 @@
 .navbar {
     background-color: #fff !important;
 }
+.navbar-logo {
+    height: 80px;
+}
+@media (max-width: 767.98px) {
+    .navbar-logo {
+        height: 48px;
+    }
+}
 .navbar .nav-link {
     font-family: "NAL Hand", sans-serif;
     font-size: 24px;
@@ -108,4 +116,51 @@ h1, h2, h3, h4, h5, h6 {
     vertical-align: -0.125em;
     background: currentColor;
     mask: url('../icons/bi/box-arrow-up.svg') center / contain no-repeat;
+}
+
+/* Button groups with the page's actions: on a phone they wrap onto more lines, each button on its own */
+@media (max-width: 575.98px) {
+    .page-actions.btn-group,
+    .page-actions .btn-group {
+        flex-wrap: wrap;
+        gap: .25rem;
+    }
+    .page-actions.btn-group > .btn,
+    .page-actions .btn-group > .btn {
+        flex: 0 0 auto;
+        margin-left: 0 !important;
+        border-radius: var(--bs-btn-border-radius) !important;
+    }
+}
+
+/* Event images in the overview: one shape, so a tall poster doesn't fill the phone screen */
+.event-card-image {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+.event-detail-image {
+    max-height: 60vh;
+    object-fit: contain;
+    background-color: var(--durf-blue-1);
+}
+
+/* The start of the description on a card: three lines at most */
+.event-card-excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.event-card-excerpt p {
+    display: inline;
+    margin: 0;
+}
+.event-card-excerpt p + p::before {
+    content: ' ';
+}
+.event-thumbnail {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
 }

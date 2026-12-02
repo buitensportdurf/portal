@@ -20,13 +20,24 @@ enum EventView: string
     public const string COOKIE = 'event_view';
 
     /**
-     * The view asked for in the URL, else the one last picked, else cards.
+     * The view asked for in the URL, else the one last picked, else the list on a phone (more
+     * events on the screen) and cards elsewhere.
      */
     public static function fromRequest(Request $request): self
     {
         return self::tryFrom($request->query->getString('view'))
             ?? self::tryFrom($request->cookies->getString(self::COOKIE))
-            ?? self::Cards;
+            ?? (self::isPhone($request) ? self::List : self::Cards);
+    }
+
+    /**
+     * Chromium browsers say so in a client hint; the others have "Mobile" in their user agent
+     * (iPads and Android tablets don't, so they get cards).
+     */
+    private static function isPhone(Request $request): bool
+    {
+        return $request->headers->get('Sec-CH-UA-Mobile') === '?1'
+            || str_contains((string) $request->headers->get('User-Agent'), 'Mobile');
     }
 
     /**

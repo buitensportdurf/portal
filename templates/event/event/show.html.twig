@@ -96,7 +96,7 @@
     {% endif %}
     <div class="row g-4">
         <div class="col-md-4">
-            {{ include('event/event/card.html.twig', {event: event}) }}
+            {{ include('event/event/card.html.twig', {event: event, detail: true}) }}
         </div>
 
         <div class="col-md-8">
@@ -177,8 +177,8 @@
                         <ol class="list-group list-group-flush">
                             {% for subscription in event.eventSubscriptions %}
                                 <li class="list-group-item {% if subscription.createdUser is same as(app.user) %}list-group-item-success{% endif %}">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div>
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div style="min-width: 0">
                                             <strong>{{ subscription.createdUser }}</strong>
                                             {% if subscription.createdUser.guest %}
                                                 <span class="badge bg-secondary">{{ 'guest'|trans }}</span>
@@ -187,11 +187,12 @@
                                         </div>
                                         {% if is_granted('edit', subscription) %}
                                             <div class="btn-group btn-group-sm">
-                                                <a class="btn btn-outline-warning"
-                                                   href="{{ path('event_subscription_edit', {'id': subscription.id}) }}">{{ 'Edit'|trans }}</a>
+                                                {# Only the icons on a phone, so the buttons stay next to the name #}
+                                                <a class="btn btn-outline-warning" title="{{ 'Edit'|trans }}"
+                                                   href="{{ path('event_subscription_edit', {'id': subscription.id}) }}">{{ ux_icon('bi:pencil', {class: 'icon d-sm-none'}) }}<span class="d-none d-sm-inline">{{ 'Edit'|trans }}</span><span class="visually-hidden d-sm-none">{{ 'Edit'|trans }}</span></a>
                                                 {% if is_granted('ROLE_EVENT_ADMIN') %}
-                                                    <a class="btn btn-outline-danger" data-bs-toggle="modal"
-                                                       data-bs-target="#confirmUnsubscribe{{ subscription.id }}">{{ 'Unsubscribe'|trans }}</a>
+                                                    <a class="btn btn-outline-danger" data-bs-toggle="modal" title="{{ 'Unsubscribe'|trans }}"
+                                                       data-bs-target="#confirmUnsubscribe{{ subscription.id }}">{{ ux_icon('bi:x-lg', {class: 'icon d-sm-none'}) }}<span class="d-none d-sm-inline">{{ 'Unsubscribe'|trans }}</span><span class="visually-hidden d-sm-none">{{ 'Unsubscribe'|trans }}</span></a>
                                                     {{ include('components/_confirm_modal.html.twig', {
                                                         id: 'confirmUnsubscribe' ~ subscription.id,
                                                         title: 'Unsubscribe {name}'|trans({name: subscription.createdUser}),

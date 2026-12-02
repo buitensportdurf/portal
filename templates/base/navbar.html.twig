@@ -1,13 +1,8 @@
-<nav class="navbar navbar-expand-md navbar-light shadow px-5">
-    <div style="width: 160px; height: 80px" class="d-flex align-items-center">
-        {% if app.request.attributes.get('_route') == 'event_event_index' %}
-            <a class="navbar-brand m-0" href="{{ main_website }}">
-                <img src="{{ asset('/logo.svg') }}" alt="{{ 'Logo'|trans }}" height="80">
-            </a>
-        {% else %}
-            <a class="btn btn-primary" href="{{ path('event_event_index') }}">{{ 'Back to events'|trans }}</a>
-        {% endif %}
-    </div>
+<nav class="navbar navbar-expand-md navbar-light shadow px-3 px-md-5">
+    {# The logo leads to the events, also in the installed app; the club website is in the footer #}
+    <a class="navbar-brand m-0" href="{{ path('event_event_index') }}">
+        <img src="{{ asset('/logo.svg') }}" alt="{{ 'Durf member portal'|trans }}" class="navbar-logo">
+    </a>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar"
             aria-controls="navbar" aria-expanded="false" aria-label="{{ 'Toggle navigation'|trans }}">

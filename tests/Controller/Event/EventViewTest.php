@@ -8,6 +8,26 @@ use Symfony\Component\HttpFoundation\Request;
 
 class EventViewTest extends TestCase
 {
+    public function testPhonesDefaultToTheList(): void
+    {
+        $chromium = new Request();
+        $chromium->headers->set('Sec-CH-UA-Mobile', '?1');
+        $safari = new Request(server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1']);
+        $ipad = new Request(server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15']);
+
+        self::assertSame(EventView::List, EventView::fromRequest($chromium));
+        self::assertSame(EventView::List, EventView::fromRequest($safari));
+        self::assertSame(EventView::Cards, EventView::fromRequest($ipad));
+    }
+
+    public function testPickedViewBeatsThePhoneDefault(): void
+    {
+        $request = new Request(['view' => 'cards']);
+        $request->headers->set('Sec-CH-UA-Mobile', '?1');
+
+        self::assertSame(EventView::Cards, EventView::fromRequest($request));
+    }
+
     public function testDefaultsToCards(): void
     {
         self::assertSame(EventView::Cards, EventView::fromRequest(new Request()));

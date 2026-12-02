@@ -1,8 +1,17 @@
 {# @var event App\Entity\Event\Event #}
+{# detail: on the event's own page, which shows the whole image and the full description #}
+{% set detail = detail ?? false %}
 {% set subscription = event.subscription(app.user) %}
 <div class="card h-100{% if not event.published or event.cancelled %} opacity-50{% endif %}">
     {% if event.image %}
-        <img class="card-img-top" src="{{ vich_uploader_asset(event.image) }}" alt="{{ '{event} image'|trans({event: event.name}) }}">
+        {% if detail %}
+            {# The whole image, not taller than most of the screen; tapping it opens it full size #}
+            <a href="{{ vich_uploader_asset(event.image) }}" class="position-relative" style="z-index: 2">
+                <img class="card-img-top event-detail-image" src="{{ vich_uploader_asset(event.image) }}" alt="{{ '{event} image'|trans({event: event.name}) }}">
+            </a>
+        {% else %}
+            <img class="card-img-top event-card-image" src="{{ vich_uploader_asset(event.image) }}" alt="{{ '{event} image'|trans({event: event.name}) }}" loading="lazy">
+        {% endif %}
     {% endif %}
 
     <div class="card-body">
@@ -28,7 +37,9 @@
                 <li>{{ ux_icon('bi:people') }} {{ '{count} subscribed'|trans({count: event.amountOfSubscriptions}) }}</li>
             {% endif %}
         </ul>
-        <p class="card-text small">{{ event.description|truncate(100)|markdown_to_html }}</p>
+        {% if not detail %}
+            <div class="card-text small event-card-excerpt">{{ event.description|truncate(200)|markdown_to_html }}</div>
+        {% endif %}
     </div>
 
     {% if subscription %}

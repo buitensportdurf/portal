@@ -13,7 +13,7 @@
                 </div>
             {% endif %}
         </div>
-        <div class="btn-group btn-group-sm">
+        <div class="btn-group btn-group-sm page-actions">
             {% if event.occurrenceStart %}
                 <a class="btn btn-outline-primary" href="{{ path('event_recurring_event_edit', {id: series.id, from: event.occurrenceStart|date('Y-m-d')}) }}">{{ 'Edit this and following'|trans }}</a>
             {% endif %}
