@@ -16,68 +16,96 @@
 {% endblock %}
 
 {% block actions %}
-    <div class="btn-group btn-group-sm">
+    {# The same actions twice: a row of buttons on a wide screen, Edit and a menu with the rest on a phone #}
+    {% set actions = [] %}
+    {% if is_granted('ROLE_EVENT_EDIT') %}
+        {% if is_granted('publish', event) %}
+            {% set actions = actions|merge([{label: 'Publish'|trans, style: 'success', modal: 'confirmPublish'}]) %}
+        {% elseif is_granted('unpublish', event) %}
+            {% set actions = actions|merge([{label: 'Unpublish'|trans, style: 'secondary', modal: 'confirmUnpublish'}]) %}
+        {% endif %}
+        {% if event.cancelled %}
+            {% set actions = actions|merge([{label: 'Restore'|trans, style: 'success', modal: 'confirmRestore'}]) %}
+        {% elseif event.startDate > date() %}
+            {% set actions = actions|merge([{label: 'Cancel event'|trans, style: 'danger', modal: 'confirmCancel'}]) %}
+        {% endif %}
+        {% set actions = actions|merge([{label: 'Delete'|trans, style: 'danger', modal: 'confirmDeleteEvent'}]) %}
+    {% endif %}
+
+    <div class="btn-group btn-group-sm d-none d-sm-inline-flex">
         <a class="btn btn-outline-primary" href="{{ path('event_event_index') }}">{{ 'Back to list'|trans }}</a>
         {% if is_granted('ROLE_EVENT_EDIT') %}
             <a class="btn btn-outline-warning" href="{{ path('event_event_edit', {'id': event.id}) }}">{{ 'Edit'|trans }}</a>
-            {% if is_granted('publish', event) %}
-                <a class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#confirmPublish">{{ 'Publish'|trans }}</a>
-                {{ include('components/_confirm_modal.html.twig', {
-                    id: 'confirmPublish',
-                    title: 'Publish event'|trans,
-                    message: 'This will make "{event}" visible to all users and allow subscriptions.'|trans({event: event}),
-                    action_url: path('event_event_publish', {id: event.id}),
-                    csrf_id: 'event-publish',
-                    action_label: 'Publish'|trans,
-                    action_class: 'btn-success',
-                }) }}
-            {% elseif is_granted('unpublish', event) %}
-                <a class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirmUnpublish">{{ 'Unpublish'|trans }}</a>
-                {{ include('components/_confirm_modal.html.twig', {
-                    id: 'confirmUnpublish',
-                    title: 'Move to draft'|trans,
-                    message: 'This will hide "{event}" from regular users. Events with subscribers cannot be unpublished.'|trans({event: event}),
-                    action_url: path('event_event_unpublish', {id: event.id}),
-                    csrf_id: 'event-publish',
-                    action_label: 'Move to draft'|trans,
-                    action_class: 'btn-secondary',
-                }) }}
-            {% endif %}
-            {% if event.cancelled %}
-                <a class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#confirmRestore">{{ 'Restore'|trans }}</a>
-                {{ include('components/_confirm_modal.html.twig', {
-                    id: 'confirmRestore',
-                    title: 'Restore event'|trans,
-                    message: 'This takes back the cancellation of "{event}". Subscribers are not emailed about this.'|trans({event: event}),
-                    action_url: path('event_event_restore', {id: event.id}),
-                    action_label: 'Restore'|trans,
-                    action_class: 'btn-success',
-                    csrf_id: 'event-restore-' ~ event.id,
-                }) }}
-            {% elseif event.startDate > date() %}
-                <a class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmCancel">{{ 'Cancel event'|trans }}</a>
-                {{ include('components/_confirm_modal.html.twig', {
-                    id: 'confirmCancel',
-                    title: 'Cancel event'|trans,
-                    message: event.eventSubscriptions is empty
-                        ? 'The event stays visible as cancelled and nobody can subscribe anymore.'|trans
-                        : 'The event stays visible as cancelled and nobody can subscribe anymore. {count, plural, one {The # subscriber gets} other {The # subscribers get}} an email.'|trans({count: event.eventSubscriptions|length}),
-                    action_url: path('event_event_cancel', {id: event.id}),
-                    action_label: 'Cancel event'|trans,
-                    csrf_id: 'event-cancel-' ~ event.id,
-                }) }}
-            {% endif %}
-            <a class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteEvent">{{ 'Delete'|trans }}</a>
-            {{ include('components/_confirm_modal.html.twig', {
-                id: 'confirmDeleteEvent',
-                title: 'Delete event'|trans,
-                message: 'Are you sure you want to delete event "{event}"?'|trans({event: event}),
-                action_url: path('event_event_delete', {id: event.id}),
-                csrf_id: 'event-delete',
-                action_label: 'Delete'|trans,
-            }) }}
+            {% for action in actions %}
+                <a class="btn btn-outline-{{ action.style }}" data-bs-toggle="modal" data-bs-target="#{{ action.modal }}">{{ action.label }}</a>
+            {% endfor %}
         {% endif %}
     </div>
+    {% if is_granted('ROLE_EVENT_EDIT') %}
+        <div class="btn-group btn-group-sm d-sm-none">
+            <a class="btn btn-outline-warning" href="{{ path('event_event_edit', {'id': event.id}) }}">{{ 'Edit'|trans }}</a>
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="visually-hidden">{{ 'More actions'|trans }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                {% for action in actions %}
+                    <li><a class="dropdown-item text-{{ action.style == 'secondary' ? 'body' : action.style }}" href="#" data-bs-toggle="modal" data-bs-target="#{{ action.modal }}">{{ action.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if is_granted('publish', event) %}
+            {{ include('components/_confirm_modal.html.twig', {
+                id: 'confirmPublish',
+                title: 'Publish event'|trans,
+                message: 'This will make "{event}" visible to all users and allow subscriptions.'|trans({event: event}),
+                action_url: path('event_event_publish', {id: event.id}),
+                csrf_id: 'event-publish',
+                action_label: 'Publish'|trans,
+                action_class: 'btn-success',
+            }) }}
+        {% elseif is_granted('unpublish', event) %}
+            {{ include('components/_confirm_modal.html.twig', {
+                id: 'confirmUnpublish',
+                title: 'Move to draft'|trans,
+                message: 'This will hide "{event}" from regular users. Events with subscribers cannot be unpublished.'|trans({event: event}),
+                action_url: path('event_event_unpublish', {id: event.id}),
+                csrf_id: 'event-publish',
+                action_label: 'Move to draft'|trans,
+                action_class: 'btn-secondary',
+            }) }}
+        {% endif %}
+        {% if event.cancelled %}
+            {{ include('components/_confirm_modal.html.twig', {
+                id: 'confirmRestore',
+                title: 'Restore event'|trans,
+                message: 'This takes back the cancellation of "{event}". Subscribers are not emailed about this.'|trans({event: event}),
+                action_url: path('event_event_restore', {id: event.id}),
+                action_label: 'Restore'|trans,
+                action_class: 'btn-success',
+                csrf_id: 'event-restore-' ~ event.id,
+            }) }}
+        {% elseif event.startDate > date() %}
+            {{ include('components/_confirm_modal.html.twig', {
+                id: 'confirmCancel',
+                title: 'Cancel event'|trans,
+                message: event.eventSubscriptions is empty
+                    ? 'The event stays visible as cancelled and nobody can subscribe anymore.'|trans
+                    : 'The event stays visible as cancelled and nobody can subscribe anymore. {count, plural, one {The # subscriber gets} other {The # subscribers get}} an email.'|trans({count: event.eventSubscriptions|length}),
+                action_url: path('event_event_cancel', {id: event.id}),
+                action_label: 'Cancel event'|trans,
+                csrf_id: 'event-cancel-' ~ event.id,
+            }) }}
+        {% endif %}
+        {{ include('components/_confirm_modal.html.twig', {
+            id: 'confirmDeleteEvent',
+            title: 'Delete event'|trans,
+            message: 'Are you sure you want to delete event "{event}"?'|trans({event: event}),
+            action_url: path('event_event_delete', {id: event.id}),
+            csrf_id: 'event-delete',
+            action_label: 'Delete'|trans,
+        }) }}
+    {% endif %}
 {% endblock %}
 
 {% block body %}

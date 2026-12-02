@@ -203,3 +203,11 @@ h1, h2, h3, h4, h5, h6 {
         padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }
 }
+
+/* The fold-away series panel on an event page on a phone */
+.series-panel-chevron {
+    transition: transform .2s ease;
+}
+.series-panel-toggle[aria-expanded="true"] .series-panel-chevron {
+    transform: rotate(180deg);
+}

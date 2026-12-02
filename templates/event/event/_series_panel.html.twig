@@ -1,27 +1,38 @@
 {# @var event App\Entity\Event\Event #}
 {% set series = event.recurringEvent %}
 <div class="card mb-3 border-info">
-    <div class="card-body py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
+    <div class="card-body py-2">
+        {# On a phone the series details fold away, so the event itself comes first #}
+        <button type="button" class="btn btn-link p-0 w-100 d-flex align-items-center gap-1 text-body text-decoration-none series-panel-toggle d-md-none"
+                data-bs-toggle="collapse" data-bs-target="#seriesPanel" aria-expanded="false" aria-controls="seriesPanel">
             {{ ux_icon('bi:arrow-repeat', {class: 'icon text-info'}) }}
-            {{ 'Part of <link>{series}</link>'|trans_html({link: {tag: 'a', attr: {href: path('event_recurring_event_show', {id: series.id})}}}, {series: series}) }}
-            <span class="text-muted">({{ series|recurrence_text }})</span>
-            {% if event.overriddenFields %}
-                <div class="small text-muted">
-                    {{ ux_icon('bi:lock') }}
-                    {{ 'Customised here, so series changes leave these alone: {fields}'|trans({fields: event.getOverriddenFields|map(f => f.label|trans)|join(', ')}) }}
+            <span class="flex-grow-1 text-start text-truncate">{{ 'Part of {series}'|trans({series: series}) }}</span>
+            {{ ux_icon('bi:chevron-down', {class: 'icon series-panel-chevron'}) }}
+        </button>
+        <div class="collapse d-md-block" id="seriesPanel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 pt-md-0">
+                <div>
+                    {{ ux_icon('bi:arrow-repeat', {class: 'icon text-info d-none d-md-inline'}) }}
+                    {{ 'Part of <link>{series}</link>'|trans_html({link: {tag: 'a', attr: {href: path('event_recurring_event_show', {id: series.id})}}}, {series: series}) }}
+                    <span class="text-muted">({{ series|recurrence_text }})</span>
+                    {% if event.overriddenFields %}
+                        <div class="small text-muted">
+                            {{ ux_icon('bi:lock') }}
+                            {{ 'Customised here, so series changes leave these alone: {fields}'|trans({fields: event.getOverriddenFields|map(f => f.label|trans)|join(', ')}) }}
+                        </div>
+                    {% endif %}
                 </div>
-            {% endif %}
-        </div>
-        <div class="btn-group btn-group-sm page-actions">
-            {% if event.occurrenceStart %}
-                <a class="btn btn-outline-primary" href="{{ path('event_recurring_event_edit', {id: series.id, from: event.occurrenceStart|date('Y-m-d')}) }}">{{ 'Edit this and following'|trans }}</a>
-            {% endif %}
-            <a class="btn btn-outline-primary" href="{{ path('event_recurring_event_edit', {id: series.id}) }}">{{ 'Edit series'|trans }}</a>
-            {% if event.overriddenFields and event.occurrenceStart %}
-                <a class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirmReset">{{ 'Reset to series'|trans }}</a>
-            {% endif %}
-            <a class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirmDetach">{{ 'Detach'|trans }}</a>
+                <div class="btn-group btn-group-sm page-actions">
+                    {% if event.occurrenceStart %}
+                        <a class="btn btn-outline-primary" href="{{ path('event_recurring_event_edit', {id: series.id, from: event.occurrenceStart|date('Y-m-d')}) }}">{{ 'Edit this and following'|trans }}</a>
+                    {% endif %}
+                    <a class="btn btn-outline-primary" href="{{ path('event_recurring_event_edit', {id: series.id}) }}">{{ 'Edit series'|trans }}</a>
+                    {% if event.overriddenFields and event.occurrenceStart %}
+                        <a class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirmReset">{{ 'Reset to series'|trans }}</a>
+                    {% endif %}
+                    <a class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirmDetach">{{ 'Detach'|trans }}</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>
