@@ -2,7 +2,8 @@
 <html lang="{{ app.locale }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# viewport-fit: the tab bar keeps clear of the home indicator on iPhones itself #}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{% if title is defined %}{{ title }}{% else %}{{ 'Durf member portal'|trans }}{% endif %}</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -55,6 +56,8 @@
         </div>
     </div>
 </div>
+
+{{ include('base/tab_bar.html.twig') }}
 
 {% block js %}{% endblock %}
 </body>

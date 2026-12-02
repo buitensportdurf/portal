@@ -12,15 +12,16 @@
     <div class="collapse navbar-collapse justify-content-end" id="navbar">
         <ul class="navbar-nav mb-2 mb-md-0 align-items-center">
             {% set route = app.request.attributes.get('_route') %}
-            <li class="nav-item">
+            {# On a phone the first three are in the tab bar at the bottom #}
+            <li class="nav-item d-none d-md-block">
                 <a class="nav-link {% if route == 'event_event_index' %}active{% endif %}"
                    href="{{ path('event_event_index') }}">{{ 'Events'|trans }}</a>
             </li>
-            <li class="nav-item">
+            <li class="nav-item d-none d-md-block">
                 <a class="nav-link {% if route == 'event_event_past' %}active{% endif %}"
                    href="{{ path('event_event_past') }}">{{ 'Past events'|trans }}</a>
             </li>
-            <li class="nav-item">
+            <li class="nav-item d-none d-md-block">
                 <a class="nav-link {% if route starts with 'event_calendar' %}active{% endif %}"
                    href="{{ path('event_calendar_index') }}">{{ 'Calendars'|trans }}</a>
             </li>

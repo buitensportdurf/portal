@@ -1,0 +1,21 @@
+{# The main sections at the bottom of the screen on a phone, as in an app; the menu at the top keeps the rest #}
+{% set route = app.current_route ?? '' %}
+{% macro tab(label, icon, url, active) %}
+    <a class="tab-bar-item{% if active %} active{% endif %}" href="{{ url }}"{% if active %} aria-current="page"{% endif %}>
+        {{ ux_icon(icon, {class: 'tab-bar-icon'}) }}
+        <span>{{ label }}</span>
+    </a>
+{% endmacro %}
+<nav class="tab-bar d-md-none" aria-label="{{ 'Sections'|trans }}">
+    {{ _self.tab('Events'|trans, 'bi:calendar-event', path('event_event_index'), route in ['event_event_index', 'event_event_show', 'event_subscription_subscribe', 'event_subscription_edit']) }}
+    {{ _self.tab('Earlier'|trans, 'bi:clock-history', path('event_event_past'), route == 'event_event_past') }}
+    {{ _self.tab('Calendars'|trans, 'bi:calendar-week', path('event_calendar_index'), route starts with 'event_calendar') }}
+    {% if not app.user %}
+        {{ _self.tab('Login'|trans, 'bi:box-arrow-in-right', path('login'), route in ['login', 'register', 'forgot_password_request']) }}
+    {% elseif app.user.guest %}
+        {# Guests have no profile; their devices page is theirs too #}
+        {{ _self.tab('Account'|trans, 'bi:person-circle', path('user_devices'), route == 'user_devices') }}
+    {% else %}
+        {{ _self.tab('Profile'|trans, 'bi:person-circle', path('user_profile'), route in ['user_profile', 'user_devices']) }}
+    {% endif %}
+</nav>
