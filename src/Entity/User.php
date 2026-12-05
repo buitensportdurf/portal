@@ -52,6 +52,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public bool $guest = false;
 
     /**
+     * The file name of the profile photo in the private photo storage; see ProfilePhotos.
+     */
+    #[ORM\Column(length: 64, nullable: true)]
+    public ?string $photoName = null;
+
+    /**
      * The language for the site and emails; null until the person picks one or logs in.
      */
     #[ORM\Column(length: 5, nullable: true, enumType: Language::class)]

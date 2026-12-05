@@ -7,3 +7,7 @@ flysystem:
         image.storage:
             local:
                 directory: '%kernel.project_dir%/public/uploads/images'
+        # Profile photos are personal data: outside public/, served to logged-in members only
+        photo.storage:
+            local:
+                directory: '%kernel.project_dir%/var/storage/photos'

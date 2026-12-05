@@ -15,7 +15,7 @@ set('repository', 'git@github.com:buitensportdurf/portal.git');
 set('git_tty', true);
 
 // Shared files/dirs between deploys 
-set('shared_dirs', ['var/log', 'var/sessions', 'public/uploads']);
+set('shared_dirs', ['var/log', 'var/sessions', 'var/storage/photos', 'public/uploads']);
 set('shared_files', ['.env.local']);
 //set('writable_dirs', ['var']);
 set('migrations_config', '');

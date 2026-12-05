@@ -175,4 +175,4 @@ This deploys the `master` branch from GitHub, so push first. It installs the dep
 the importmap packages and checks them against `assets/vendor.sha256`, compiles the assets, runs the
 migrations, gives events without a link one (`app:events:assign-slugs`), switches to the new release
 and updates the cron jobs. `var/log`, `var/sessions`,
-`public/uploads` and `.env.local` are kept between releases.
+`public/uploads`, `var/storage/photos` (profile photos, kept out of `public/` because they are personal data) and `.env.local` are kept between releases.
