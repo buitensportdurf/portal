@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Language;
 use App\Entity\User;
 use App\EventListener\LocaleListener;
+use App\Form\User\PhotoType;
 use App\Form\User\ProfileType;
 use App\Repository\UserRepository;
 use App\Security\RememberedDevices;
@@ -91,6 +92,7 @@ class UserController extends AbstractController
 
         return $this->render('user/profile.html.twig', [
             'form' => $form->createView(),
+            'photoForm' => $this->createForm(PhotoType::class, null, ['action' => $this->generateUrl('user_photo_upload')])->createView(),
             'release' => $lastRelease,
         ]);
     }

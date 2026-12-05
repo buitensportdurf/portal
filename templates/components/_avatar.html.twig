@@ -1,0 +1,10 @@
+{# A member's round profile photo, or their initials without one. Expects `user`, optional `size` in pixels. #}
+{% set size = size|default(32) %}
+{% if user.photoName %}
+    <img class="avatar" src="{{ path('user_photo', {name: user.photoName}) }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">
+{% else %}
+    {% set initials = user.name|split(' ')|filter(w => w is not empty)|map(w => w|first|upper) %}
+    <span class="avatar avatar-initials" style="width: {{ size }}px; height: {{ size }}px; font-size: {{ (size * 0.4)|round }}px" aria-hidden="true">
+        {{- initials|length > 1 ? initials|first ~ initials|last : initials|first -}}
+    </span>
+{% endif %}

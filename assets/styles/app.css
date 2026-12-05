@@ -211,3 +211,20 @@ h1, h2, h3, h4, h5, h6 {
 .series-panel-toggle[aria-expanded="true"] .series-panel-chevron {
     transform: rotate(180deg);
 }
+
+/* Profile photos, round; initials in their place without one */
+.avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+.avatar-initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    font-weight: 600;
+    line-height: 1;
+}

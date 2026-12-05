@@ -74,6 +74,9 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                        aria-expanded="false">
+                        {% if app.user.photoName %}
+                            {{ include('components/_avatar.html.twig', {user: app.user, size: 24}) }}
+                        {% endif %}
                         <span class="position-relative d-inline-block me-1">
                             {{ app.user.name }}
                             <span class="position-absolute top-0 start-100 translate-middle d-flex gap-1 navbar-corner-badges">

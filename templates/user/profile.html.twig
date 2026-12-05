@@ -5,6 +5,29 @@
 {% block body %}
     <div class="row">
         <div class="col-sm">
+            <div class="card card-body mb-3">
+                <h5 class="card-title">{{ 'Profile photo'|trans }}</h5>
+                <div class="d-flex gap-3 align-items-start flex-wrap">
+                    {{ include('components/_avatar.html.twig', {user: app.user, size: 96}) }}
+                    <div class="flex-grow-1" style="min-width: 12rem">
+                        {{ form_start(photoForm) }}
+                        {{ form_row(photoForm.photo, {label: false}) }}
+                        <div class="d-flex gap-2">
+                            {{ form_widget(photoForm.upload, {attr: {class: 'btn btn-sm btn-primary'}}) }}
+                            {% if app.user.photoName %}
+                                {# Belongs to the form below; forms cannot be nested #}
+                                <button type="submit" form="photo-delete" class="btn btn-sm btn-outline-danger">{{ 'Remove photo'|trans }}</button>
+                            {% endif %}
+                        </div>
+                        {{ form_end(photoForm) }}
+                        {% if app.user.photoName %}
+                            <form method="post" action="{{ path('user_photo_delete') }}" id="photo-delete" hidden>
+                                <input type="hidden" name="_token" value="{{ csrf_token('user_photo_delete') }}">
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
             <b>{{ 'Id:'|trans }}</b> {{ app.user.id }} <br/>
             <b>{{ 'Username:'|trans }}</b> {{ app.user.username }} <br/>
 {#            {% if is_granted('ROLE_API') %}#}
