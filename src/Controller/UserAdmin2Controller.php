@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Conscribo\ConscriboException;
 use App\Conscribo\MemberDirectory;
 use App\Conscribo\MemberSync;
+use App\Entity\ActivationMethod;
 use App\Entity\Event\EventSubscription;
 use App\Entity\User;
 use App\Repository\UserRepository;
@@ -59,7 +60,7 @@ class UserAdmin2Controller extends AbstractController
     #[IsCsrfTokenValid('user-enable')]
     public function enable(User $user, MailerInterface $mailer): Response
     {
-        $user->enabled = true;
+        $user->activate(ActivationMethod::Committee);
         $this->userRepository->add($user);
         $this->cache->delete('pending_activation_count');
         $mailer->send($this->emailFactory->userEnabled($user));

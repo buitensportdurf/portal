@@ -2,6 +2,7 @@
 
 namespace App\Conscribo;
 
+use App\Entity\User;
 use DateTimeZone;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -46,32 +47,42 @@ readonly class MemberDirectory
     }
 
     /**
-     * The membership of every address in the administration, keyed by the address in lower case.
-     * Addresses that are not in it are not in the list.
+     * What Conscribo says about this account: by its relation number when it has one, otherwise
+     * by its address.
      *
-     * @return array<string, Membership>
      * @throws ConscriboException
      */
-    public function allMemberships(): array
+    public function membershipFor(User $user): Membership
     {
-        $byEmail = [];
-        foreach ($this->client->allWithEmail($this->fields()) as $relation) {
-            $email = self::normalize((string) ($relation['email'] ?? ''));
-            if ($email !== '') {
-                $byEmail[$email][] = $this->membership($relation);
-            }
+        if ($user->conscriboCode !== null) {
+            $relation = $this->client->findByCode($user->conscriboCode, $this->fields());
+
+            return $relation === null ? new Membership(MemberStatus::Unknown) : $this->membership($relation);
         }
 
-        return array_map(Membership::best(...), $byEmail);
+        return $this->membershipOf((string) $user->email);
     }
 
     /**
-     * @return array<string, MemberStatus>
+     * Everyone in the administration, in one go.
+     *
      * @throws ConscriboException
      */
-    public function allStatuses(): array
+    public function all(): MemberList
     {
-        return array_map(fn(Membership $m) => $m->status, $this->allMemberships());
+        $byEmail = $byCode = [];
+        foreach ($this->client->all($this->fields()) as $relation) {
+            $membership = $this->membership($relation);
+            if ($membership->code !== null) {
+                $byCode[$membership->code] = $membership;
+            }
+            $email = self::normalize((string) ($relation['email'] ?? ''));
+            if ($email !== '') {
+                $byEmail[$email][] = $membership;
+            }
+        }
+
+        return new MemberList(array_map(Membership::best(...), $byEmail), $byCode);
     }
 
     public static function normalize(string $email): string
@@ -90,7 +101,9 @@ readonly class MemberDirectory
         $end = self::date($relation[$this->endField] ?? null);
         $member = $start !== null && $start <= $today && ($end === null || $end >= $today);
 
-        return new Membership($member ? MemberStatus::Member : MemberStatus::NotMember, $start, $end);
+        $code = trim((string) ($relation['code'] ?? ''));
+
+        return new Membership($member ? MemberStatus::Member : MemberStatus::NotMember, $start, $end, $code === '' ? null : $code);
     }
 
     /**

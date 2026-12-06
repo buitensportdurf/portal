@@ -92,7 +92,7 @@ class ConscriboClientTest extends TestCase
         $page = fn(int $from, int $count) => array_map(fn(int $i) => ['code' => (string) $i, 'email' => "m$i@example.com"], range($from, $from + $count - 1));
         $client = $this->client([self::relations($page(1, 1000), 1500), self::relations($page(1001, 500), 1500)]);
 
-        $all = $client->allWithEmail(['code']);
+        $all = $client->all(['code']);
 
         self::assertCount(1500, $all);
         self::assertSame([0, 1000], array_map(fn(array $r) => $r['body']['offset'], array_slice($this->requests, 1)));
@@ -128,5 +128,19 @@ class ConscriboClientTest extends TestCase
 
         $this->expectException(ConscriboException::class);
         new ConscriboClient($http, 'durf', 'u', 'p')->findByEmail('a@example.com', ['code']);
+    }
+
+    public function testFindsOnePersonByRelationNumber(): void
+    {
+        $client = $this->client([self::relations([['code' => '42', 'email' => 'a@example.com']])]);
+
+        self::assertSame('42', $client->findByCode(' 42 ', ['code'])['code']);
+        self::assertSame([['fieldName' => 'code', 'operator' => '=', 'value' => '42']], $this->requests[1]['body']['filters']);
+    }
+
+    public function testNeverSearchesForAnEmptyRelationNumber(): void
+    {
+        self::assertNull($this->client([])->findByCode('', ['code']));
+        self::assertSame([], $this->requests);
     }
 }

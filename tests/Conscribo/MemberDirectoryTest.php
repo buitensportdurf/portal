@@ -4,6 +4,7 @@ namespace App\Tests\Conscribo;
 
 use App\Conscribo\MemberDirectory;
 use App\Conscribo\MemberStatus;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -57,20 +58,52 @@ class MemberDirectoryTest extends TestCase
         ]);
 
         self::assertSame(MemberStatus::Member, $directory->statusOf('family@example.com'));
-        self::assertSame(['family@example.com' => MemberStatus::Member], $directory->allStatuses());
+        self::assertSame(MemberStatus::Member, $directory->all()->byEmail['family@example.com']->status);
     }
 
-    public function testAllStatusesAreKeyedByLowerCaseAddress(): void
+    public function testTheListIsKeyedByLowerCaseAddressAndByRelationNumber(): void
     {
         $directory = $this->directory([
-            ['email' => ' Lotte@Example.com ', 'startdatum_lid' => '2020-01-01', 'einddatum_lid' => null],
-            ['email' => 'otto@example.com', 'startdatum_lid' => '2020-01-01', 'einddatum_lid' => '2021-01-01'],
+            ['code' => '7', 'email' => ' Lotte@Example.com ', 'startdatum_lid' => '2020-01-01', 'einddatum_lid' => null],
+            ['code' => '8', 'email' => 'otto@example.com', 'startdatum_lid' => '2020-01-01', 'einddatum_lid' => '2021-01-01'],
+            ['code' => '9', 'email' => '', 'startdatum_lid' => '2020-01-01', 'einddatum_lid' => null],
         ]);
 
-        self::assertSame(
-            ['lotte@example.com' => MemberStatus::Member, 'otto@example.com' => MemberStatus::NotMember],
-            $directory->allStatuses(),
-        );
+        $list = $directory->all();
+
+        self::assertSame(['lotte@example.com', 'otto@example.com'], array_keys($list->byEmail));
+        self::assertSame(MemberStatus::NotMember, $list->byEmail['otto@example.com']->status);
+        // People without an address can still be linked by number
+        self::assertSame(['7', '8', '9'], array_map('strval', array_keys($list->byCode)));
+        self::assertSame('7', $list->byEmail['lotte@example.com']->code);
+    }
+
+    public function testASharedAddressGivesNoRelationNumber(): void
+    {
+        $directory = $this->directory([
+            ['code' => '1', 'email' => 'family@example.com', 'startdatum_lid' => '2020-01-01', 'einddatum_lid' => null],
+            ['code' => '2', 'email' => 'family@example.com', 'startdatum_lid' => '2021-01-01', 'einddatum_lid' => null],
+        ]);
+
+        self::assertNull($directory->membershipOf('family@example.com')->code);
+        self::assertNull($directory->all()->byEmail['family@example.com']->code);
+    }
+
+    public function testFindsALinkedAccountByRelationNumber(): void
+    {
+        $directory = $this->directory([
+            ['code' => '42', 'email' => 'private@example.com', 'startdatum_lid' => '2020-01-01', 'einddatum_lid' => null],
+        ]);
+        $user = new User();
+        $user->email = 'work@example.com';
+        $user->conscriboCode = '42';
+
+        self::assertSame(MemberStatus::Member, $directory->membershipFor($user)->status);
+        self::assertSame(MemberStatus::Member, $directory->all()->find($user)?->status);
+
+        $user->conscriboCode = '43';
+        self::assertSame(MemberStatus::Unknown, $directory->membershipFor($user)->status);
+        self::assertNull($directory->all()->find($user));
     }
 
     public function testShowsTheMostRecentMembershipOfAnAddress(): void

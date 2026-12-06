@@ -13,6 +13,8 @@ final readonly class Membership
         /** "Y-m-d", or null when empty */
         public ?string      $start = null,
         public ?string      $end = null,
+        /** The relation number, when the membership is that of one person */
+        public ?string      $code = null,
     ) {}
 
     /**
@@ -27,6 +29,9 @@ final readonly class Membership
         $candidates = array_filter($memberships, fn(self $m) => $m->status === $status);
         usort($candidates, fn(self $a, self $b) => [$b->end ?? '9999', $b->start ?? ''] <=> [$a->end ?? '9999', $a->start ?? '']);
 
-        return $candidates[0] ?? new self(MemberStatus::Unknown);
+        $best = $candidates[0] ?? new self(MemberStatus::Unknown);
+
+        // Several people share the address: which one this account is, nobody knows
+        return count($memberships) > 1 ? new self($best->status, $best->start, $best->end) : $best;
     }
 }

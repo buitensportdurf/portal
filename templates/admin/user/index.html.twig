@@ -64,6 +64,7 @@
             {% else %}
                 {{ 'They are not switched off; check the dates in Conscribo, or mark an account exempt from the membership check in the admin.'|trans }}
             {% endif %}
+            {{ 'Someone with a different email address in Conscribo: enter their relation number at Edit.'|trans }}
         </p>
         {% if non_members is empty %}
             <p class="text-muted">{{ 'Every active account belongs to a member.'|trans }}</p>
@@ -74,6 +75,7 @@
                     <tr>
                         <th>{{ 'Name'|trans }}</th>
                         <th>{{ 'Email'|trans }}</th>
+                        <th>{{ 'Relation number'|trans }}</th>
                         <th>{{ 'In Conscribo'|trans }}</th>
                         <th></th>
                     </tr>
@@ -84,8 +86,11 @@
                         <tr>
                             <td>{{ user.name }} <span class="text-muted small">({{ user.username }})</span></td>
                             <td>{{ user.email }}</td>
+                            <td>{{ user.conscriboCode ?? membership.code ?? '-' }}</td>
                             <td>
-                                {% if membership is null %}
+                                {% if membership is null and user.conscriboCode %}
+                                    <span class="text-danger">{{ 'This relation number does not exist'|trans }}</span>
+                                {% elseif membership is null %}
                                     <span class="text-muted">{{ 'Not found'|trans }}</span>
                                 {% else %}
                                     {{ 'Start: {start}, end: {end}'|trans({start: membership.start ?? '-', end: membership.end ?? '-'}) }}

@@ -130,6 +130,11 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   Conscribo has. Switching off stays off until that list looks right.
 - A member is someone whose start date has passed and whose end date (if any) has not. One member among people
   sharing an address is enough.
+- **Relation number**: an account is linked to a person in Conscribo by their relation number (*Relatienummer*). It
+  is filled in automatically when the address matches exactly one person (not for an address a family shares), and
+  an admin can enter it for someone whose address differs. A linked account is checked by number, not by address.
+- Each account records when and how it was last activated: by the committee (the activation page or the admin), at
+  registration through Conscribo, or by the nightly check. Accounts from before this have it empty.
 - Left alone: guests, accounts marked *Exempt from membership check* in the admin, and people who manage accounts
   (only reported). Nothing changes when Conscribo fails or lists no members, or when more than 10% (at least 5)
   would be switched off at once; `--force` overrides that last one.

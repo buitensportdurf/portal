@@ -2,6 +2,7 @@
 
 namespace App\Conscribo;
 
+use App\Entity\ActivationMethod;
 use App\Entity\User;
 use App\Repository\Security\RememberMeTokenRepository;
 use App\Repository\UserRepository;
@@ -49,16 +50,20 @@ readonly class MemberSync
      */
     public function sync(bool $dryRun = false, bool $force = false): MemberSyncReport
     {
-        $memberships = $this->directory->allMemberships();
-        $statuses = array_map(fn(Membership $m) => $m->status, $memberships);
-        if (!in_array(MemberStatus::Member, $statuses, true)) {
+        $members = $this->directory->all();
+        if (!$members->hasMembers()) {
             throw new ConscriboException('Conscribo lists no members at all; check the membership field settings.');
         }
 
-        $report = new MemberSyncReport($dryRun, $memberships, $this->switchOff);
+        $report = new MemberSyncReport($dryRun, $members, $this->switchOff);
         foreach ($this->users->findBy(['guest' => false]) as $user) {
-            $email = MemberDirectory::normalize((string) $user->email);
-            $status = $email === '' ? null : ($statuses[$email] ?? MemberStatus::Unknown);
+            $membership = $members->find($user);
+            $checkable = $user->conscriboCode !== null || MemberDirectory::normalize((string) $user->email) !== '';
+            $status = $checkable ? ($membership?->status ?? MemberStatus::Unknown) : null;
+            // Linked by address to exactly one person: remember who, so a later address change does not matter
+            if ($user->conscriboCode === null && $membership?->code !== null) {
+                $report->linked[] = ['user' => $user, 'code' => $membership->code];
+            }
 
             if ($user->enabled) {
                 if ($user->membershipCheckExempt) {
@@ -78,7 +83,8 @@ readonly class MemberSync
                 }
             } elseif ($status === MemberStatus::Member && $user->membershipEndedAt !== null) {
                 $report->switchedOn[] = $user;
-            } elseif ($status === MemberStatus::Member && $user->emailConfirmedAt !== null) {
+            } elseif ($status === MemberStatus::Member && ($user->emailConfirmedAt !== null || $user->conscriboCode !== null)) {
+                // A confirmed address, or an admin linked the account to the relation
                 $report->activated[] = $user;
             }
         }
@@ -99,13 +105,15 @@ readonly class MemberSync
     private function apply(MemberSyncReport $report): void
     {
         $now = $this->clock->now();
+        foreach ($report->linked as ['user' => $user, 'code' => $code]) {
+            $user->conscriboCode = $code;
+        }
         foreach ($report->switchedOff as $user) {
             $user->enabled = false;
             $user->membershipEndedAt = $now;
         }
         foreach ([...$report->switchedOn, ...$report->activated] as $user) {
-            $user->enabled = true;
-            $user->membershipEndedAt = null;
+            $user->activate(ActivationMethod::Sync, $now);
         }
         $this->em->flush();
 

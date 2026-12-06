@@ -81,6 +81,7 @@ class SyncMembersCommand extends Command
             'Switched back on (member again)' => $report->switchedOn,
             'Activated (confirmed registration of a member)' => $report->activated,
             'No email address, not checked' => $report->noEmail,
+            'Linked to their Conscribo relation number' => array_column($report->linked, 'user'),
         ] as $label => $users) {
             if ($users !== []) {
                 $io->section(sprintf('%s: %d', $label, count($users)));
@@ -95,6 +96,6 @@ class SyncMembersCommand extends Command
             return 'not in Conscribo';
         }
 
-        return sprintf('start %s, end %s', $membership->start ?? '-', $membership->end ?? '-');
+        return sprintf('relation %s, start %s, end %s', $membership->code ?? '?', $membership->start ?? '-', $membership->end ?? '-');
     }
 }

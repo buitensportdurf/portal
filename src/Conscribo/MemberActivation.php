@@ -2,6 +2,7 @@
 
 namespace App\Conscribo;
 
+use App\Entity\ActivationMethod;
 use App\Entity\User;
 use App\Service\CommissionMailer;
 use App\Service\EmailFactory;
@@ -38,22 +39,23 @@ readonly class MemberActivation
      */
     public function activateIfMember(User $user): bool
     {
-        if (!$this->isEnabled() || $user->enabled || $user->guest || $user->email === null || $user->membershipEndedAt !== null) {
+        if (!$this->isEnabled() || $user->enabled || $user->guest || ($user->email === null && $user->conscriboCode === null) || $user->membershipEndedAt !== null) {
             return false;
         }
 
         try {
-            $status = $this->directory->statusOf($user->email);
+            $membership = $this->directory->membershipFor($user);
         } catch (ConscriboException $e) {
             $this->logger->warning('Conscribo check for a new account failed: {message}', ['message' => $e->getMessage(), 'exception' => $e]);
 
             return false;
         }
-        if ($status !== MemberStatus::Member) {
+        if ($membership->status !== MemberStatus::Member) {
             return false;
         }
 
-        $user->enabled = true;
+        $user->activate(ActivationMethod::Conscribo);
+        $user->conscriboCode ??= $membership->code;
         $this->em->flush();
         $this->cache->delete('pending_activation_count');
         $this->commissionMailer->send($this->emailFactory->memberActivatedNotification($user));

@@ -24,9 +24,9 @@ class FakeConscriboClient extends ConscriboClient
         parent::__construct(new MockHttpClient(), $enabled ? 'durf' : '', 'u', 'p');
     }
 
-    public static function member(string $email, string $start = '2020-01-01', ?string $end = null): array
+    public static function member(string $email, string $start = '2020-01-01', ?string $end = null, ?string $code = null): array
     {
-        return ['email' => $email, 'startdatum_lid' => $start, 'einddatum_lid' => $end];
+        return ['code' => $code ?? 'c-' . strtolower(trim($email)), 'email' => $email, 'startdatum_lid' => $start, 'einddatum_lid' => $end];
     }
 
     public function findByEmail(string $email, array $fields): array
@@ -36,10 +36,25 @@ class FakeConscriboClient extends ConscriboClient
             throw new ConscriboException('Conscribo could not be reached');
         }
 
-        return array_values(array_filter($this->relations, fn(array $r) => strcasecmp(trim($r['email']), trim($email)) === 0));
+        return array_values(array_filter($this->relations, fn(array $r) => strcasecmp(trim($r['email'] ?? ''), trim($email)) === 0));
     }
 
-    public function allWithEmail(array $fields): array
+    public function findByCode(string $code, array $fields): ?array
+    {
+        $this->calls++;
+        if ($this->fails) {
+            throw new ConscriboException('Conscribo could not be reached');
+        }
+        foreach ($this->relations as $relation) {
+            if (($relation['code'] ?? null) === $code) {
+                return $relation;
+            }
+        }
+
+        return null;
+    }
+
+    public function all(array $fields): array
     {
         $this->calls++;
         if ($this->fails) {

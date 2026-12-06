@@ -24,6 +24,9 @@ class MemberSyncReport
     /** @var list<User> not a member, left on because switching off is off (CONSCRIBO_SWITCH_OFF) */
     public array $notMembers = [];
 
+    /** @var list<array{user: User, code: string}> linked to their relation number, found by address */
+    public array $linked = [];
+
     /** @var list<User> no email address to look up */
     public array $noEmail = [];
 
@@ -33,22 +36,19 @@ class MemberSyncReport
     /** @var list<User> confirmed registrations that turned out to be members: activated */
     public array $activated = [];
 
-    /**
-     * @param array<string, Membership> $memberships what Conscribo says, by address in lower case
-     */
     public function __construct(
-        public readonly bool  $dryRun,
-        public readonly array $memberships = [],
+        public readonly bool       $dryRun,
+        public readonly MemberList $members = new MemberList(),
         /** Whether this run switches accounts off (CONSCRIBO_SWITCH_OFF) */
-        public readonly bool  $switchOff = false,
+        public readonly bool       $switchOff = false,
     ) {}
 
     /**
-     * What Conscribo says about this account's address; null when it is not in Conscribo.
+     * What Conscribo says about this account; null when it is not in Conscribo.
      */
     public function membershipOf(User $user): ?Membership
     {
-        return $this->memberships[MemberDirectory::normalize((string) $user->email)] ?? null;
+        return $this->members->find($user);
     }
 
     /**

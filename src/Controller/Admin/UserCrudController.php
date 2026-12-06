@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\ActivationMethod;
 use App\Entity\User;
 use App\Service\RoleService;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -19,6 +20,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -91,8 +93,34 @@ class UserCrudController extends AbstractCrudController
                           ->setHelp(t('Keep this account on even when the person is not a member in Conscribo'))
                           ->hideOnIndex();
         yield DateTimeField::new('membershipEndedAt', t('Switched off: membership ended'))->hideOnForm();
+        yield TextField::new('conscriboCode', t('Conscribo relation number'))
+                       ->setHelp(t('Links the account to this person in Conscribo, for the membership check; needed when their email address differs. Filled in automatically when the address matches exactly one person.'))
+                       ->hideOnIndex();
+        yield DateTimeField::new('activatedAt', t('Activated'))->hideOnForm()->hideOnIndex();
+        yield ChoiceField::new('activatedBy', t('Activated by'))->hideOnForm()->hideOnIndex()
+                         ->setChoices(ActivationMethod::cases());
         yield ChoiceField::new($roles)->allowMultipleChoices()->setChoices($this->roles->getRoleChoices());
         yield AssociationField::new('groups');
+    }
+
+    /**
+     * Switching an account on in the admin counts as activation by the committee.
+     */
+    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $original = $entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance);
+        if ($entityInstance instanceof User && $entityInstance->enabled && !($original['enabled'] ?? true)) {
+            $entityInstance->activate(ActivationMethod::Committee);
+        }
+        parent::updateEntity($entityManager, $entityInstance);
+    }
+
+    public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        if ($entityInstance instanceof User && $entityInstance->enabled && !$entityInstance->guest) {
+            $entityInstance->activate(ActivationMethod::Committee);
+        }
+        parent::persistEntity($entityManager, $entityInstance);
     }
 
     public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface

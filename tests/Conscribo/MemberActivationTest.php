@@ -4,6 +4,7 @@ namespace App\Tests\Conscribo;
 
 use App\Conscribo\MemberActivation;
 use App\Conscribo\MemberDirectory;
+use App\Entity\ActivationMethod;
 use App\Entity\User;
 use App\Service\CommissionMailer;
 use App\Service\EmailFactory;
@@ -65,6 +66,9 @@ class MemberActivationTest extends KernelTestCase
         self::assertTrue($this->activation(new FakeConscriboClient([FakeConscriboClient::member('lotte@example.com')]))->activateIfMember($user));
 
         self::assertTrue($user->enabled);
+        self::assertSame(ActivationMethod::Conscribo, $user->activatedBy);
+        self::assertNotNull($user->activatedAt);
+        self::assertSame('c-lotte@example.com', $user->conscriboCode);
         self::assertCount(1, $this->sent);
         self::assertSame('committee@example.com', $this->sent[0]->getTo()[0]->getAddress());
     }

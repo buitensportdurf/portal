@@ -303,4 +303,90 @@ class MemberSyncTest extends TestCase
         self::assertSame([$confirmed], $report->activated);
         self::assertTrue($confirmed->enabled);
     }
+
+    public function testChecksALinkedAccountByRelationNumber(): void
+    {
+        [$users, $relations] = self::members(3);
+        // A different address in Conscribo than in the portal, linked by hand
+        $linked = self::user('work@example.com');
+        $linked->conscriboCode = '42';
+        $relations[] = FakeConscriboClient::member('private@example.com', end: '2026-06-30', code: '42');
+
+        $report = $this->sync([...$users, $linked], $relations)->sync();
+
+        self::assertSame([$linked], $report->switchedOff);
+        self::assertSame('2026-06-30', $report->membershipOf($linked)->end);
+    }
+
+    public function testAWrongRelationNumberCountsAsNotFound(): void
+    {
+        [$users, $relations] = self::members(3);
+        // Linked to a number that does not exist, even though the address would match
+        $typo = self::user('member1@example.com');
+        $typo->conscriboCode = '999';
+
+        $report = $this->sync([$typo, ...array_slice($users, 1)], $relations, switchOff: false)->sync();
+
+        self::assertSame([$typo], $report->notMembers);
+        self::assertNull($report->membershipOf($typo));
+    }
+
+    public function testRemembersTheRelationNumberOfAnAddressThatMatchesOnePerson(): void
+    {
+        [$users, $relations] = self::members(2);
+
+        $this->sync($users, $relations)->sync();
+
+        self::assertSame('c-member1@example.com', $users[0]->conscriboCode);
+    }
+
+    public function testRemembersNoRelationNumberForASharedAddress(): void
+    {
+        [$users, $relations] = self::members(2);
+        $family = self::user('family@example.com');
+        $relations[] = FakeConscriboClient::member('family@example.com', code: '1');
+        $relations[] = FakeConscriboClient::member('family@example.com', code: '2');
+
+        $report = $this->sync([...$users, $family], $relations)->sync();
+
+        self::assertNull($family->conscriboCode);
+        self::assertTrue($family->enabled);
+        self::assertNotContains($family, array_column($report->linked, 'user'));
+    }
+
+    public function testADryRunRemembersNoRelationNumbers(): void
+    {
+        [$users, $relations] = self::members(2);
+
+        $report = $this->sync($users, $relations)->sync(dryRun: true);
+
+        self::assertCount(2, $report->linked);
+        self::assertNull($users[0]->conscriboCode);
+    }
+
+    public function testActivatesARegistrationAnAdminLinked(): void
+    {
+        [$users, $relations] = self::members(2);
+        $pending = self::user('other@example.com', enabled: false);
+        $pending->conscriboCode = '42';
+        $relations[] = FakeConscriboClient::member('private@example.com', code: '42');
+
+        $report = $this->sync([...$users, $pending], $relations)->sync();
+
+        self::assertSame([$pending], $report->activated);
+        self::assertTrue($pending->enabled);
+    }
+
+    public function testRecordsThatTheNightlyCheckActivated(): void
+    {
+        [$users, $relations] = self::members(2);
+        $confirmed = self::user('new@example.com', enabled: false);
+        $confirmed->emailConfirmedAt = new DateTimeImmutable('2026-12-01');
+        $relations[] = FakeConscriboClient::member('new@example.com');
+
+        $this->sync([...$users, $confirmed], $relations)->sync();
+
+        self::assertSame(\App\Entity\ActivationMethod::Sync, $confirmed->activatedBy);
+        self::assertEquals(new DateTimeImmutable('2026-12-06 04:30'), $confirmed->activatedAt);
+    }
 }

@@ -79,6 +79,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public bool $membershipCheckExempt = false;
 
     /**
+     * The relation number (Relatienummer) of this person in Conscribo. When set, the membership
+     * check looks this relation up instead of the email address, so an admin can link someone
+     * whose address differs. Filled in automatically when exactly one relation has the address.
+     */
+    #[ORM\Column(length: 32, nullable: true)]
+    public ?string $conscriboCode = null {
+        set(?string $value) {
+            $value = trim((string) $value);
+            $this->conscriboCode = $value === '' ? null : $value;
+        }
+    }
+
+    /**
+     * When and how the account was last activated; empty for accounts from before this was kept.
+     */
+    #[ORM\Column(nullable: true)]
+    public ?DateTimeImmutable $activatedAt = null;
+
+    #[ORM\Column(length: 16, nullable: true, enumType: ActivationMethod::class)]
+    public ?ActivationMethod $activatedBy = null;
+
+    /**
      * The language for the site and emails; null until the person picks one or logs in.
      */
     #[ORM\Column(length: 5, nullable: true, enumType: Language::class)]
@@ -147,6 +169,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function wantsPush(PushNotification $notification): bool
     {
         return in_array($notification->value, $this->enabledPush, true);
+    }
+
+    public function activate(ActivationMethod $by, DateTimeImmutable $at = new DateTimeImmutable()): void
+    {
+        $this->enabled = true;
+        $this->membershipEndedAt = null;
+        $this->activatedAt = $at;
+        $this->activatedBy = $by;
     }
 
     public function isActive(): bool

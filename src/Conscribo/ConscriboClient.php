@@ -60,15 +60,38 @@ class ConscriboClient
     }
 
     /**
-     * Every person with an email address, page by page.
+     * The person with this relation number, if any.
+     *
+     * @param list<string> $fields
+     * @return array<string, mixed>|null
+     * @throws ConscriboException
+     */
+    public function findByCode(string $code, array $fields): ?array
+    {
+        $code = trim($code);
+        if ($code === '') {
+            return null;
+        }
+        foreach ($this->filter([...$fields, 'code', 'email'], [['fieldName' => 'code', 'operator' => '=', 'value' => $code]]) as $relation) {
+            if ((string) ($relation['code'] ?? '') === $code) {
+                return $relation;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Every person, page by page; also those without an email address, who can still be linked
+     * to an account by relation number.
      *
      * @param list<string> $fields
      * @return list<array<string, mixed>>
      * @throws ConscriboException
      */
-    public function allWithEmail(array $fields): array
+    public function all(array $fields): array
     {
-        return $this->filter([...$fields, 'email'], [['fieldName' => 'email', 'operator' => '+', 'value' => '']]);
+        return $this->filter([...$fields, 'code', 'email'], []);
     }
 
     /**
