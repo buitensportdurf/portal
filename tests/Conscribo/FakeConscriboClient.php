@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Tests\Conscribo;
+
+use App\Conscribo\ConscriboClient;
+use App\Conscribo\ConscriboException;
+use Symfony\Component\HttpClient\MockHttpClient;
+
+/**
+ * Answers from a fixed list of relations, or fails like an unreachable Conscribo.
+ */
+class FakeConscriboClient extends ConscriboClient
+{
+    public int $calls = 0;
+
+    /**
+     * @param list<array<string, mixed>> $relations
+     */
+    public function __construct(
+        private readonly array $relations = [],
+        private readonly bool  $fails = false,
+        bool                   $enabled = true,
+    ) {
+        parent::__construct(new MockHttpClient(), $enabled ? 'durf' : '', 'u', 'p');
+    }
+
+    public static function member(string $email, string $start = '2020-01-01', ?string $end = null): array
+    {
+        return ['email' => $email, 'startdatum_lid' => $start, 'einddatum_lid' => $end];
+    }
+
+    public function findByEmail(string $email, array $fields): array
+    {
+        $this->calls++;
+        if ($this->fails) {
+            throw new ConscriboException('Conscribo could not be reached');
+        }
+
+        return array_values(array_filter($this->relations, fn(array $r) => strcasecmp(trim($r['email']), trim($email)) === 0));
+    }
+
+    public function allWithEmail(array $fields): array
+    {
+        $this->calls++;
+        if ($this->fails) {
+            throw new ConscriboException('Conscribo could not be reached');
+        }
+
+        return $this->relations;
+    }
+}

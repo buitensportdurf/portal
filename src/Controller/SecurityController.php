@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Conscribo\MemberActivation;
 use App\Entity\Event\Event;
 use App\Entity\Language;
 use App\Entity\User;
@@ -18,13 +19,16 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
+use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Cache\CacheInterface;
 
 use function Symfony\Component\Translation\t;
@@ -38,6 +42,8 @@ class SecurityController extends AbstractController
         private readonly LoginLinkHandlerInterface $loginLinkHandler,
         private readonly CacheInterface            $cache,
         private readonly EmailFactory              $emailFactory,
+        private readonly MemberActivation          $memberActivation,
+        private readonly UriSigner                 $uriSigner,
     ) {}
 
     #[Route('/login', name: 'login')]
@@ -95,6 +101,9 @@ class SecurityController extends AbstractController
             $existing = $this->repository->findByEmail($user->email);
             if ($existing?->guest) {
                 $this->mailer->send($this->emailFactory->guestUpgrade($existing, $this->loginLink($existing, 'user_upgrade')));
+            } elseif ($existing && $this->awaitsConfirmation($existing)) {
+                // Registered before but never clicked the link (or it expired): a fresh one
+                $this->mailer->send($this->emailFactory->signupConfirmEmail($existing, $this->registrationConfirmUrl($existing)));
             } elseif ($existing) {
                 $this->mailer->send($this->emailFactory->accountExists($existing));
             } else {
@@ -103,8 +112,13 @@ class SecurityController extends AbstractController
                 $user->locale = Language::fromRequest($request);
                 $this->repository->add($user);
                 $this->cache->delete('pending_activation_count');
-                $this->mailer->send($this->emailFactory->signupEmail($user));
-                $this->commissionMailer->send($this->emailFactory->newUserNotification($user));
+                if ($this->memberActivation->isEnabled()) {
+                    // The committee hears about it once the address is confirmed and not a member's
+                    $this->mailer->send($this->emailFactory->signupConfirmEmail($user, $this->registrationConfirmUrl($user)));
+                } else {
+                    $this->mailer->send($this->emailFactory->signupEmail($user));
+                    $this->commissionMailer->send($this->emailFactory->newUserNotification($user));
+                }
             }
 
             return $this->checkEmail($request, $user->email, 'register');
@@ -113,6 +127,38 @@ class SecurityController extends AbstractController
         return $this->render('user/register.html.twig', [
             'registrationForm' => $form->createView(),
         ]);
+    }
+
+    /**
+     * The link from the signup email. Clicking it proves the address belongs to whoever registered,
+     * so a member's account can be activated right away; anyone else waits for the committee.
+     */
+    #[Route('/register/confirm', name: 'register_confirm', methods: ['GET'])]
+    public function confirmRegistration(Request $request): Response
+    {
+        $id = $request->query->getString('user');
+        $user = Ulid::isValid($id) ? $this->repository->find(Ulid::fromString($id)) : null;
+        if ($user === null || !$this->uriSigner->checkRequest($request)) {
+            $this->addFlash('error', t('This link is invalid or has expired. Register again with the same email address to get a new one.'));
+            return $this->redirectToRoute('login');
+        }
+        if ($user->enabled) {
+            $this->addFlash('success', t('Your account is already active. You can log in.'));
+            return $this->redirectToRoute('login');
+        }
+
+        if ($user->emailConfirmedAt === null) {
+            $user->emailConfirmedAt = new \DateTimeImmutable();
+            $this->repository->add($user);
+            if ($this->memberActivation->activateIfMember($user)) {
+                $this->addFlash('success', t('Welcome! You are a member of Durf, so your account is active. You can log in now.'));
+                return $this->redirectToRoute('login');
+            }
+            $this->commissionMailer->send($this->emailFactory->newUserNotification($user));
+        }
+
+        $this->addFlash('success', t('Thanks, your email address is confirmed. The committee activates your account, usually within a few days; you will get an email when that has happened.'));
+        return $this->redirectToRoute('login');
     }
 
     #[Route('/createEventGuest/{id}', name: 'create_event_guest')]
@@ -211,13 +257,19 @@ class SecurityController extends AbstractController
             $user->password = $userPasswordHasher->hashPassword($user, $form->get('plainPassword')->getData());
             $user->guest = false;
             $user->enabled = false;
+            // They got here through the login link mailed to the address, so it is theirs
+            $user->emailConfirmedAt = new \DateTimeImmutable();
             $this->repository->add($user);
             $this->cache->delete('pending_activation_count');
-            $this->mailer->send($this->emailFactory->signupEmail($user));
-            $this->commissionMailer->send($this->emailFactory->newUserNotification($user));
 
             $security->logout(false);
-            $this->addFlash('success', t('Your account has been created. You can log in once the committee has activated it.'));
+            if ($this->memberActivation->activateIfMember($user)) {
+                $this->addFlash('success', t('Your account is active, because you are a member of Durf. Log in with your new username and password.'));
+            } else {
+                $this->mailer->send($this->emailFactory->signupEmail($user));
+                $this->commissionMailer->send($this->emailFactory->newUserNotification($user));
+                $this->addFlash('success', t('Your account has been created. You can log in once the committee has activated it.'));
+            }
 
             return $this->redirectToRoute('login');
         }
@@ -243,10 +295,26 @@ class SecurityController extends AbstractController
         $request->getSession()->set('check_email', [
             'email' => $email,
             'reason' => $reason,
+            // The same for every registration, so the page does not reveal whether an account exists
+            'confirm' => $this->memberActivation->isEnabled(),
             'event' => $event ? ['id' => $event->id, 'name' => $event->name] : null,
         ]);
 
         return $this->redirectToRoute('check_email', [], Response::HTTP_SEE_OTHER);
+    }
+
+    private function awaitsConfirmation(User $user): bool
+    {
+        return $this->memberActivation->isEnabled() && !$user->enabled && !$user->guest
+            && $user->emailConfirmedAt === null && $user->membershipEndedAt === null;
+    }
+
+    private function registrationConfirmUrl(User $user): string
+    {
+        return $this->uriSigner->sign(
+            $this->generateUrl('register_confirm', ['user' => (string) $user->id], UrlGeneratorInterface::ABSOLUTE_URL),
+            new \DateInterval('P7D'),
+        );
     }
 
     /**

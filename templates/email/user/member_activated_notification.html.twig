@@ -1,0 +1,13 @@
+{% extends 'email/base.html.twig' %}
+
+{% set title = 'New member activated'|trans %}
+
+{% block body %}
+    <p>{{ 'A new account was activated automatically, because its email address belongs to a member in Conscribo.'|trans }}</p>
+    <ul>
+        <li>{{ 'Name: <strong>{name}</strong>'|trans_html(html_tags, {name: newUser.name}) }}</li>
+        <li>{{ 'Email: <strong>{email}</strong>'|trans_html(html_tags, {email: newUser.email}) }}</li>
+        <li>{{ 'Username: <strong>{username}</strong>'|trans_html(html_tags, {username: newUser.username}) }}</li>
+    </ul>
+    <p>{{ 'Nothing to do; this is for your information.'|trans }}</p>
+{% endblock %}

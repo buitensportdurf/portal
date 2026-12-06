@@ -15,6 +15,10 @@
                     {% endif %}
                     {{ 'The link works for two days.'|trans }}
                 </p>
+            {% elseif confirm|default(false) %}
+                <p>
+                    {{ 'Click the link in it to confirm your email address. If you are a member of Durf, your account is active right away; otherwise the committee activates it, usually within a few days.'|trans }}
+                </p>
             {% else %}
                 <p>
                     {{ 'It explains the next steps. New accounts are activated by the committee, usually within a few days; you will get an email when that has happened.'|trans }}

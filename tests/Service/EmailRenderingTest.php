@@ -110,4 +110,20 @@ class EmailRenderingTest extends KernelTestCase
         self::assertStringContainsString('<strong>tom@example.com</strong>', $html);
         self::assertEscapedOnce($html);
     }
+
+    public function testSignupConfirmHasTheLink(): void
+    {
+        $html = $this->render($this->factory()->signupConfirmEmail($this->user(), 'https://portal.example/register/confirm?user=1&_hash=x'));
+
+        self::assertStringContainsString('href="https://portal.example/register/confirm?user=1&amp;_hash=x"', $html);
+        self::assertEscapedOnce($html);
+    }
+
+    public function testMemberActivatedNotification(): void
+    {
+        $html = $this->render($this->factory()->memberActivatedNotification($this->user()));
+
+        self::assertStringContainsString('<strong>tom@example.com</strong>', $html);
+        self::assertEscapedOnce($html);
+    }
 }

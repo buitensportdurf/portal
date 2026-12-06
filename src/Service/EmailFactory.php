@@ -45,6 +45,16 @@ readonly class EmailFactory
         ;
     }
 
+    /**
+     * Signup when members are activated automatically: the link proves the address is theirs.
+     */
+    public function signupConfirmEmail(User $user, string $confirmUrl): Email
+    {
+        return $this->createEmailBase($user, t('Confirm your email address'), ['confirmUrl' => $confirmUrl])
+                    ->htmlTemplate('email/user/signup_confirm.html.twig')
+        ;
+    }
+
     public function eventGuestSignupEmail(User $user, Event $event, string $loginUrl): Email
     {
         return $this->createEmailBase($user, t('Subscribe to {event}', ['event' => $event->name]), ['event' => $event, 'loginUrl' => $loginUrl])
@@ -148,6 +158,18 @@ readonly class EmailFactory
     /**
      * Goes to the committee's shared address, so in the default language.
      */
+    public function memberActivatedNotification(User $user): Email
+    {
+        $title = 'Durf - ' . t('New member activated: {name}', ['name' => $user->name])->trans($this->translator, $this->defaultLocale);
+
+        return new TemplatedEmail()
+            ->subject($title)
+            ->locale($this->defaultLocale)
+            ->context(['user' => null, 'newUser' => $user, 'title' => $title])
+            ->htmlTemplate('email/user/member_activated_notification.html.twig')
+        ;
+    }
+
     public function newUserNotification(User $user): Email
     {
         $title = 'Durf - ' . t('New user registered: {name}', ['name' => $user->name])->trans($this->translator, $this->defaultLocale);

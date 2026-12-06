@@ -1,0 +1,11 @@
+{% extends 'email/base.html.twig' %}
+{% import 'email/_macros.html.twig' as email %}
+
+{% set title = 'Confirm your email address'|trans %}
+
+{% block body %}
+    <p>{{ 'You have signed up to the Buitensport Durf member portal with the username <strong>{username}</strong>. Confirm your email address with the button below.'|trans_html(html_tags, {username: user.username}) }}</p>
+    {{ email.button(confirmUrl, 'Confirm my email address'|trans) }}
+    <p>{{ 'If you are a member of Durf, your account is active right away. Otherwise the committee activates it, usually within a few days; you will get an email when that has happened.'|trans }}</p>
+    <p>{{ "The link works for a week. Didn't sign up? Then you can ignore this email."|trans }}</p>
+{% endblock %}

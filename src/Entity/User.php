@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Entity\Helpers\EnableableTrait;
 use App\Repository\UserRepository;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -56,6 +57,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column(length: 64, nullable: true)]
     public ?string $photoName = null;
+
+    /**
+     * When the owner clicked the link in the signup email, which proves the address is theirs.
+     */
+    #[ORM\Column(nullable: true)]
+    public ?DateTimeImmutable $emailConfirmedAt = null;
+
+    /**
+     * Set when app:members:sync switched the account off because the membership in Conscribo
+     * ended; cleared when it switches it back on. Null for accounts an admin switched off.
+     */
+    #[ORM\Column(nullable: true)]
+    public ?DateTimeImmutable $membershipEndedAt = null;
+
+    /**
+     * Left alone by app:members:sync, for accounts of people who are not in the administration
+     * but should keep access (an honorary member, a technical account).
+     */
+    #[ORM\Column(options: ['default' => false])]
+    public bool $membershipCheckExempt = false;
 
     /**
      * The language for the site and emails; null until the person picks one or logs in.

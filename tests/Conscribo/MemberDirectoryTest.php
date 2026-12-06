@@ -2,13 +2,11 @@
 
 namespace App\Tests\Conscribo;
 
-use App\Conscribo\ConscriboClient;
 use App\Conscribo\MemberDirectory;
 use App\Conscribo\MemberStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Symfony\Component\HttpClient\MockHttpClient;
 
 class MemberDirectoryTest extends TestCase
 {
@@ -19,22 +17,7 @@ class MemberDirectoryTest extends TestCase
      */
     private function directory(array $relations): MemberDirectory
     {
-        $client = new class($relations) extends ConscriboClient {
-            public function __construct(private readonly array $relations)
-            {
-                parent::__construct(new MockHttpClient(), 'durf', 'u', 'p');
-            }
-
-            public function findByEmail(string $email, array $fields): array
-            {
-                return array_values(array_filter($this->relations, fn(array $r) => strcasecmp($r['email'], $email) === 0));
-            }
-
-            public function allWithEmail(array $fields): array
-            {
-                return $this->relations;
-            }
-        };
+        $client = new FakeConscriboClient($relations);
 
         return new MemberDirectory($client, new MockClock('2026-12-06 14:00'));
     }
