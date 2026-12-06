@@ -126,4 +126,15 @@ class EmailRenderingTest extends KernelTestCase
         self::assertStringContainsString('<strong>tom@example.com</strong>', $html);
         self::assertEscapedOnce($html);
     }
+
+    public function testMemberSyncReportListsThePeople(): void
+    {
+        $report = new \App\Conscribo\MemberSyncReport(false);
+        $report->switchedOff = [$this->user()];
+
+        $html = $this->render($this->factory()->memberSyncReport($report));
+
+        self::assertStringContainsString('tom@example.com', $html);
+        self::assertEscapedOnce($html);
+    }
 }

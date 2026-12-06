@@ -16,6 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -86,6 +87,10 @@ class UserCrudController extends AbstractCrudController
         ;
         yield BooleanField::new('enabled');
         yield BooleanField::new('guest');
+        yield BooleanField::new('membershipCheckExempt', t('Exempt from membership check'))
+                          ->setHelp(t('Keep this account on even when the person is not a member in Conscribo'))
+                          ->hideOnIndex();
+        yield DateTimeField::new('membershipEndedAt', t('Switched off: membership ended'))->hideOnForm();
         yield ChoiceField::new($roles)->allowMultipleChoices()->setChoices($this->roles->getRoleChoices());
         yield AssociationField::new('groups');
     }

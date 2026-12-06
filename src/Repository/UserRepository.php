@@ -53,14 +53,17 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * Registrations waiting for the committee; not accounts switched off because the membership ended.
+     */
     public function findDisabled(): array
     {
-        return $this->findBy(['enabled' => false]);
+        return $this->findBy(['enabled' => false, 'membershipEndedAt' => null]);
     }
 
     public function countDisabled(): int
     {
-        return $this->count(['enabled' => false]);
+        return $this->count(['enabled' => false, 'membershipEndedAt' => null]);
     }
 
     public function findByEmail(string $email): ?User

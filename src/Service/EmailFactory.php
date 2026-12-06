@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Conscribo\MemberSyncReport;
 use App\Entity\Event\Event;
 use App\Entity\Event\EventSubscription;
 use App\Entity\User;
@@ -167,6 +168,18 @@ readonly class EmailFactory
             ->locale($this->defaultLocale)
             ->context(['user' => null, 'newUser' => $user, 'title' => $title])
             ->htmlTemplate('email/user/member_activated_notification.html.twig')
+        ;
+    }
+
+    public function memberSyncReport(MemberSyncReport $report): Email
+    {
+        $title = 'Durf - ' . t('Membership check: accounts changed')->trans($this->translator, $this->defaultLocale);
+
+        return new TemplatedEmail()
+            ->subject($title)
+            ->locale($this->defaultLocale)
+            ->context(['user' => null, 'report' => $report, 'title' => $title])
+            ->htmlTemplate('email/user/member_sync_report.html.twig')
         ;
     }
 
