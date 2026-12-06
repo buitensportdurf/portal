@@ -126,6 +126,7 @@ class SecurityController extends AbstractController
 
         return $this->render('user/register.html.twig', [
             'registrationForm' => $form->createView(),
+            'member_check' => $this->memberActivation->isEnabled(),
         ]);
     }
 

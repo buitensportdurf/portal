@@ -7,9 +7,15 @@
         {{ 'Create an account for the Buitensport Durf member portal. Already have one? <link>Log in</link>.'|trans_html({link: {tag: 'a', attr: {href: path('login')}}}) }}
     </p>
     <ol class="text-muted">
-        <li>{{ 'Fill in the form; we send you an email to confirm it arrived.'|trans }}</li>
-        <li>{{ 'The committee activates your account, usually within a few days.'|trans }}</li>
-        <li>{{ 'You get an email, and can log in and subscribe to events.'|trans }}</li>
+        {% if member_check %}
+            <li>{{ 'Fill in the form; we send you an email with a link to confirm your address.'|trans }}</li>
+            <li>{{ 'Click the link. Members of Durf are active right away; otherwise the committee activates your account, usually within a few days.'|trans }}</li>
+            <li>{{ 'Log in and subscribe to events.'|trans }}</li>
+        {% else %}
+            <li>{{ 'Fill in the form; we send you an email to confirm it arrived.'|trans }}</li>
+            <li>{{ 'The committee activates your account, usually within a few days.'|trans }}</li>
+            <li>{{ 'You get an email, and can log in and subscribe to events.'|trans }}</li>
+        {% endif %}
     </ol>
     <p class="small text-muted">{{ 'Only want to join one event? Many events also let you subscribe as a guest, without an account.'|trans }}</p>
     {{ form(registrationForm) }}

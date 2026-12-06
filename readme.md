@@ -21,6 +21,8 @@ Members sign up for events, organisers plan them, and everyone gets them in thei
   reminders and changes are off until a member turns them on; the installed app asks once.
 - **Accounts**: registration with email verification, password reset, and groups with roles. Members stay logged in
   for a year per device, and can see and log out their devices.
+- **Member check** (Conscribo): a member's new account is active as soon as they confirm their email address, and a
+  nightly job switches accounts off when the membership ends. See [Member check](#member-check-conscribo).
 - **Admin** (EasyAdmin) for users, groups, tags, events and subscriptions.
 - **Languages**: Dutch (default) and English, picked from the browser and remembered per user.
 
@@ -107,6 +109,29 @@ Set these in `.env.local` (locally) or in `shared/.env.local` on the server. The
 | `VAPID_PUBLIC_KEY`        | Push notifications; make the pair with `app:push:vapid-keys`. Empty: no push   |
 | `VAPID_PRIVATE_KEY`       | The secret half of that pair                                                   |
 | `SENTRY_DSN`              | Where errors are reported; leave it out locally                                |
+| `CONSCRIBO_ACCOUNT`       | Conscribo administration to check members against. Empty: no member check      |
+| `CONSCRIBO_USERNAME`      | Conscribo user with read rights on relations only                              |
+| `CONSCRIBO_PASSWORD`      | Its password                                                                   |
+| `CONSCRIBO_MEMBER_START_FIELD` / `_END_FIELD` | Relation fields with the membership dates (`startdatum_lid`, `einddatum_lid`) |
+
+### Member check (Conscribo)
+
+Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs). With the variables above set:
+
+- **Registration**: the signup email holds a link that confirms the address (anyone can register with someone else's,
+  so nothing is looked up before). Is the address a member's, the account is active at once and the committee gets a
+  note; otherwise it waits for the committee as before. A guest turning into a member is checked right away.
+- **Nightly** (`app:members:sync`, 04:30): an account whose membership ended, or whose address is not in Conscribo, is
+  switched off and logged out everywhere; it comes back on when the person is a member again. The committee gets a
+  summary when something changed. Try it with `--dry-run`.
+- A member is someone whose start date has passed and whose end date (if any) has not. One member among people
+  sharing an address is enough.
+- Left alone: guests, accounts marked *Exempt from membership check* in the admin, and people who manage accounts
+  (only reported). Nothing changes when Conscribo fails or lists no members, or when more than 10% (at least 5)
+  would be switched off at once; `--force` overrides that last one.
+- **Conscribo user**: make a user group with *Limiteren per relatietype*, only *Lezen* on *Personen*, no financial
+  rights, and a user that is only in that group (not in Beheerders). The email field and the membership date fields
+  are all it needs. Conscribo has no test server; develop against a demo account (three weeks) from their site.
 
 ## Development
 
