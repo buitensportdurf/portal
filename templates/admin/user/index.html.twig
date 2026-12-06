@@ -53,4 +53,57 @@
             </table>
         </div>
     {% endif %}
+
+    {% if report %}
+        {% set non_members = report.notMembers|merge(report.switchedOff)|merge(report.blocked)|merge(report.keptManagers) %}
+        <h4 class="mt-5">{{ 'Not a member according to Conscribo'|trans }}</h4>
+        <p class="text-muted small">
+            {{ 'Active accounts whose address is not in Conscribo, or whose membership has not started or has ended.'|trans }}
+            {% if report.switchOff %}
+                {{ 'The nightly check switches them off (except people who manage accounts), unless you mark an account exempt from the membership check in the admin.'|trans }}
+            {% else %}
+                {{ 'They are not switched off; check the dates in Conscribo, or mark an account exempt from the membership check in the admin.'|trans }}
+            {% endif %}
+        </p>
+        {% if non_members is empty %}
+            <p class="text-muted">{{ 'Every active account belongs to a member.'|trans }}</p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                    <tr>
+                        <th>{{ 'Name'|trans }}</th>
+                        <th>{{ 'Email'|trans }}</th>
+                        <th>{{ 'In Conscribo'|trans }}</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for user in non_members %}
+                        {% set membership = report.membershipOf(user) %}
+                        <tr>
+                            <td>{{ user.name }} <span class="text-muted small">({{ user.username }})</span></td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if membership is null %}
+                                    <span class="text-muted">{{ 'Not found'|trans }}</span>
+                                {% else %}
+                                    {{ 'Start: {start}, end: {end}'|trans({start: membership.start ?? '-', end: membership.end ?? '-'}) }}
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-secondary" href="{{ ea_url().setController('App\\Controller\\Admin\\UserCrudController').setAction('edit').setEntityId(user.id) }}">{{ 'Edit'|trans }}</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {% if report.noEmail is not empty %}
+            <p class="text-muted small">{{ '{count, plural, one {# account has} other {# accounts have}} no email address and could not be checked.'|trans({count: report.noEmail|length}) }}</p>
+        {% endif %}
+    {% elseif conscribo_error %}
+        <div class="alert alert-warning mt-5">{{ 'Conscribo could not be checked: {error}'|trans({error: conscribo_error}) }}</div>
+    {% endif %}
 {% endblock %}

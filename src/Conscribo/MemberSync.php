@@ -7,6 +7,7 @@ use App\Repository\Security\RememberMeTokenRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 
@@ -18,6 +19,9 @@ use Symfony\Contracts\Cache\CacheInterface;
  * - an account switched off that way is switched back on when the person is a member again;
  * - a confirmed registration still waiting for the committee is activated once its address
  *   belongs to a member.
+ *
+ * Switching off only happens with CONSCRIBO_SWITCH_OFF on. Until then the accounts it would switch
+ * off are only listed (notMembers), so the membership dates in Conscribo can be checked first.
  *
  * Guests are left alone, and so are accounts marked exempt. People who manage accounts are only
  * reported, so a mistake in Conscribo cannot lock out those who would fix it. When more accounts
@@ -36,6 +40,8 @@ readonly class MemberSync
         private RoleHierarchyInterface    $roleHierarchy,
         private CacheInterface            $cache,
         private ClockInterface            $clock,
+        #[Autowire(env: 'bool:CONSCRIBO_SWITCH_OFF')]
+        private bool                      $switchOff = false,
     ) {}
 
     /**
@@ -43,12 +49,13 @@ readonly class MemberSync
      */
     public function sync(bool $dryRun = false, bool $force = false): MemberSyncReport
     {
-        $statuses = $this->directory->allStatuses();
+        $memberships = $this->directory->allMemberships();
+        $statuses = array_map(fn(Membership $m) => $m->status, $memberships);
         if (!in_array(MemberStatus::Member, $statuses, true)) {
             throw new ConscriboException('Conscribo lists no members at all; check the membership field settings.');
         }
 
-        $report = new MemberSyncReport($dryRun);
+        $report = new MemberSyncReport($dryRun, $memberships, $this->switchOff);
         foreach ($this->users->findBy(['guest' => false]) as $user) {
             $email = MemberDirectory::normalize((string) $user->email);
             $status = $email === '' ? null : ($statuses[$email] ?? MemberStatus::Unknown);
@@ -61,7 +68,9 @@ readonly class MemberSync
                 if ($status === null) {
                     $report->noEmail[] = $user;
                 } elseif ($status !== MemberStatus::Member) {
-                    if ($this->managesAccounts($user)) {
+                    if (!$this->switchOff) {
+                        $report->notMembers[] = $user;
+                    } elseif ($this->managesAccounts($user)) {
                         $report->keptManagers[] = $user;
                     } else {
                         $report->switchedOff[] = $user;

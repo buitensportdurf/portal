@@ -113,6 +113,7 @@ Set these in `.env.local` (locally) or in `shared/.env.local` on the server. The
 | `CONSCRIBO_USERNAME`      | Conscribo user with read rights on relations only                              |
 | `CONSCRIBO_PASSWORD`      | Its password                                                                   |
 | `CONSCRIBO_MEMBER_START_FIELD` / `_END_FIELD` | Relation fields with the membership dates (`startdatum_lid`, `einddatum_lid`) |
+| `CONSCRIBO_SWITCH_OFF`    | `1` to switch off accounts whose membership ended; `0` (default) only lists them |
 
 ### Member check (Conscribo)
 
@@ -121,9 +122,12 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
 - **Registration**: the signup email holds a link that confirms the address (anyone can register with someone else's,
   so nothing is looked up before). Is the address a member's, the account is active at once and the committee gets a
   note; otherwise it waits for the committee as before. A guest turning into a member is checked right away.
-- **Nightly** (`app:members:sync`, 04:30): an account whose membership ended, or whose address is not in Conscribo, is
-  switched off and logged out everywhere; it comes back on when the person is a member again. The committee gets a
-  summary when something changed. Try it with `--dry-run`.
+- **Nightly** (`app:members:sync`, 04:30): confirmed registrations of members are activated. With
+  `CONSCRIBO_SWITCH_OFF=1`, an account whose membership ended, or whose address is not in Conscribo, is also switched
+  off and logged out everywhere; it comes back on when the person is a member again. The committee gets a summary when
+  something changed. Try it with `--dry-run`.
+- **User activation page**: lists the active accounts that are not a member according to Conscribo, with the dates
+  Conscribo has. Switching off stays off until that list looks right.
 - A member is someone whose start date has passed and whose end date (if any) has not. One member among people
   sharing an address is enough.
 - Left alone: guests, accounts marked *Exempt from membership check* in the admin, and people who manage accounts

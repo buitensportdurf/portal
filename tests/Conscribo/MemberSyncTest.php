@@ -25,7 +25,7 @@ class MemberSyncTest extends TestCase
      * @param list<User> $users
      * @param list<array<string, mixed>> $relations
      */
-    private function sync(array $users, array $relations, bool $fails = false): MemberSync
+    private function sync(array $users, array $relations, bool $fails = false, bool $switchOff = true): MemberSync
     {
         $repository = $this->createStub(UserRepository::class);
         $repository->method('findBy')->willReturnCallback(fn(array $criteria) => $criteria === ['guest' => false] ? $users : self::fail('Unexpected query'));
@@ -46,6 +46,7 @@ class MemberSyncTest extends TestCase
             new RoleHierarchy(['ROLE_ADMIN' => ['ROLE_ADMIN_USER']]),
             new ArrayAdapter(),
             $clock,
+            $switchOff,
         );
     }
 
@@ -255,5 +256,51 @@ class MemberSyncTest extends TestCase
         $report = $this->sync($users, $relations)->sync();
 
         self::assertSame(2, $report->checked);
+    }
+
+    public function testWithSwitchingOffOffItOnlyListsNonMembers(): void
+    {
+        [$users, $relations] = self::members(3);
+        $ended = self::user('otto@example.com');
+        $relations[] = FakeConscriboClient::member('otto@example.com', end: '2026-06-30');
+        $gone = self::user('gone@example.com');
+        $admin = self::user('admin@example.com', roles: ['ROLE_ADMIN']);
+
+        $report = $this->sync([...$users, $ended, $gone, $admin], $relations, switchOff: false)->sync();
+
+        self::assertSame([$ended, $gone, $admin], $report->notMembers);
+        self::assertSame([], $report->switchedOff);
+        self::assertTrue($ended->enabled);
+        self::assertTrue($gone->enabled);
+        self::assertSame([], $this->loggedOut);
+        self::assertFalse($report->switchOff);
+        // Listed on the user activation page; no email every night about the same people
+        self::assertFalse($report->hasNews());
+    }
+
+    public function testTheReportShowsTheDatesFromConscribo(): void
+    {
+        [$users, $relations] = self::members(2);
+        $ended = self::user('otto@example.com');
+        $gone = self::user('gone@example.com');
+        $relations[] = FakeConscriboClient::member('otto@example.com', start: '2019-03-01', end: '2026-06-30');
+
+        $report = $this->sync([...$users, $ended, $gone], $relations, switchOff: false)->sync();
+
+        self::assertSame(['2019-03-01', '2026-06-30'], [$report->membershipOf($ended)->start, $report->membershipOf($ended)->end]);
+        self::assertNull($report->membershipOf($gone));
+    }
+
+    public function testWithSwitchingOffOffItStillActivatesMembers(): void
+    {
+        [$users, $relations] = self::members(2);
+        $confirmed = self::user('new@example.com', enabled: false);
+        $confirmed->emailConfirmedAt = new DateTimeImmutable('2026-12-01');
+        $relations[] = FakeConscriboClient::member('new@example.com');
+
+        $report = $this->sync([...$users, $confirmed], $relations, switchOff: false)->sync();
+
+        self::assertSame([$confirmed], $report->activated);
+        self::assertTrue($confirmed->enabled);
     }
 }

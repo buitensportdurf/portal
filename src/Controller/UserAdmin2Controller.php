@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use App\Conscribo\ConscriboException;
+use App\Conscribo\MemberDirectory;
+use App\Conscribo\MemberSync;
 use App\Entity\Event\EventSubscription;
 use App\Entity\User;
 use App\Repository\UserRepository;
@@ -25,13 +28,30 @@ class UserAdmin2Controller extends AbstractController
         private readonly UserRepository $userRepository,
         private readonly CacheInterface $cache,
         private readonly EmailFactory   $emailFactory,
+        private readonly MemberDirectory $directory,
+        private readonly MemberSync      $memberSync,
     ) {}
 
+    /**
+     * Pending registrations, and the active accounts that are not a member according to Conscribo
+     * (asked live, as a dry run of the nightly check, so it changes nothing).
+     */
     #[Route('/index', name: '_index')]
     public function index(): Response
     {
+        $report = $conscriboError = null;
+        if ($this->directory->isEnabled()) {
+            try {
+                $report = $this->memberSync->sync(dryRun: true);
+            } catch (ConscriboException $e) {
+                $conscriboError = $e->getMessage();
+            }
+        }
+
         return $this->render('admin/user/index.html.twig', [
             'users' => $this->userRepository->findDisabled(),
+            'report' => $report,
+            'conscribo_error' => $conscriboError,
         ]);
     }
 

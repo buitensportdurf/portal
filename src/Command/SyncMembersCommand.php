@@ -4,6 +4,7 @@ namespace App\Command;
 
 use App\Conscribo\ConscriboException;
 use App\Conscribo\MemberDirectory;
+use App\Conscribo\Membership;
 use App\Conscribo\MemberSync;
 use App\Conscribo\MemberSyncReport;
 use App\Entity\User;
@@ -76,14 +77,24 @@ class SyncMembersCommand extends Command
             'Switched off (membership ended)' => $report->switchedOff,
             'NOT switched off: too many at once, check the settings or use --force' => $report->blocked,
             'Not a member, kept on because they manage accounts' => $report->keptManagers,
+            'Not a member, left on (switching off is off: CONSCRIBO_SWITCH_OFF)' => $report->notMembers,
             'Switched back on (member again)' => $report->switchedOn,
             'Activated (confirmed registration of a member)' => $report->activated,
             'No email address, not checked' => $report->noEmail,
         ] as $label => $users) {
             if ($users !== []) {
                 $io->section(sprintf('%s: %d', $label, count($users)));
-                $io->listing(array_map(fn(User $user) => sprintf('%s (%s, %s)', $user->name, $user->username, $user->email ?? '-'), $users));
+                $io->listing(array_map(fn(User $user) => sprintf('%s (%s, %s): %s', $user->name, $user->username, $user->email ?? '-', $this->describe($report->membershipOf($user))), $users));
             }
         }
+    }
+
+    private function describe(?Membership $membership): string
+    {
+        if ($membership === null) {
+            return 'not in Conscribo';
+        }
+
+        return sprintf('start %s, end %s', $membership->start ?? '-', $membership->end ?? '-');
     }
 }

@@ -72,4 +72,17 @@ class MemberDirectoryTest extends TestCase
             $directory->allStatuses(),
         );
     }
+
+    public function testShowsTheMostRecentMembershipOfAnAddress(): void
+    {
+        $directory = $this->directory([
+            ['email' => 'otto@example.com', 'startdatum_lid' => '2010-01-01', 'einddatum_lid' => '2012-01-01'],
+            ['email' => 'otto@example.com', 'startdatum_lid' => '2018-01-01', 'einddatum_lid' => '2025-06-30'],
+        ]);
+
+        $membership = $directory->membershipOf('otto@example.com');
+
+        self::assertSame(MemberStatus::NotMember, $membership->status);
+        self::assertSame(['2018-01-01', '2025-06-30'], [$membership->start, $membership->end]);
+    }
 }

@@ -31,30 +31,47 @@ readonly class MemberDirectory
      */
     public function statusOf(string $email): MemberStatus
     {
-        return MemberStatus::best(array_map(
-            $this->status(...),
+        return $this->membershipOf($email)->status;
+    }
+
+    /**
+     * @throws ConscriboException
+     */
+    public function membershipOf(string $email): Membership
+    {
+        return Membership::best(array_map(
+            $this->membership(...),
             $this->client->findByEmail($email, $this->fields()),
         ));
     }
 
     /**
-     * The status of every address in the administration, keyed by the address in lower case.
-     * Addresses that are not in it are Unknown.
+     * The membership of every address in the administration, keyed by the address in lower case.
+     * Addresses that are not in it are not in the list.
      *
-     * @return array<string, MemberStatus>
+     * @return array<string, Membership>
      * @throws ConscriboException
      */
-    public function allStatuses(): array
+    public function allMemberships(): array
     {
         $byEmail = [];
         foreach ($this->client->allWithEmail($this->fields()) as $relation) {
             $email = self::normalize((string) ($relation['email'] ?? ''));
             if ($email !== '') {
-                $byEmail[$email][] = $this->status($relation);
+                $byEmail[$email][] = $this->membership($relation);
             }
         }
 
-        return array_map(MemberStatus::best(...), $byEmail);
+        return array_map(Membership::best(...), $byEmail);
+    }
+
+    /**
+     * @return array<string, MemberStatus>
+     * @throws ConscriboException
+     */
+    public function allStatuses(): array
+    {
+        return array_map(fn(Membership $m) => $m->status, $this->allMemberships());
     }
 
     public static function normalize(string $email): string
@@ -65,18 +82,15 @@ readonly class MemberDirectory
     /**
      * @param array<string, mixed> $relation
      */
-    private function status(array $relation): MemberStatus
+    private function membership(array $relation): Membership
     {
         // Plain dates, compared as text: a time zone could otherwise move the end date a day
         $today = $this->clock->now()->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d');
         $start = self::date($relation[$this->startField] ?? null);
         $end = self::date($relation[$this->endField] ?? null);
+        $member = $start !== null && $start <= $today && ($end === null || $end >= $today);
 
-        if ($start === null || $start > $today || ($end !== null && $end < $today)) {
-            return MemberStatus::NotMember;
-        }
-
-        return MemberStatus::Member;
+        return new Membership($member ? MemberStatus::Member : MemberStatus::NotMember, $start, $end);
     }
 
     /**

@@ -21,6 +21,9 @@ class MemberSyncReport
     /** @var list<User> not a member, but they manage accounts, so left on */
     public array $keptManagers = [];
 
+    /** @var list<User> not a member, left on because switching off is off (CONSCRIBO_SWITCH_OFF) */
+    public array $notMembers = [];
+
     /** @var list<User> no email address to look up */
     public array $noEmail = [];
 
@@ -30,13 +33,28 @@ class MemberSyncReport
     /** @var list<User> confirmed registrations that turned out to be members: activated */
     public array $activated = [];
 
+    /**
+     * @param array<string, Membership> $memberships what Conscribo says, by address in lower case
+     */
     public function __construct(
-        public readonly bool $dryRun,
+        public readonly bool  $dryRun,
+        public readonly array $memberships = [],
+        /** Whether this run switches accounts off (CONSCRIBO_SWITCH_OFF) */
+        public readonly bool  $switchOff = false,
     ) {}
 
     /**
-     * Whether the committee should hear about this run. Managers kept on are listed when there is
-     * news, but are no reason for an email every night by themselves.
+     * What Conscribo says about this account's address; null when it is not in Conscribo.
+     */
+    public function membershipOf(User $user): ?Membership
+    {
+        return $this->memberships[MemberDirectory::normalize((string) $user->email)] ?? null;
+    }
+
+    /**
+     * Whether the committee should hear about this run. Managers kept on and non-members left on
+     * are listed when there is news, but are no reason for an email every night by themselves; the
+     * user activation page lists the non-members.
      */
     public function hasNews(): bool
     {
