@@ -39,7 +39,7 @@ class MemberSyncTest extends TestCase
         $clock = new MockClock('2026-12-06 04:30', date_default_timezone_get());
 
         return new MemberSync(
-            new MemberDirectory(new FakeConscriboClient($relations, $fails), $clock),
+            new MemberDirectory(new FakeConscriboClient($relations, $fails), $clock, startField: 'startdatum_lid', endField: 'einddatum_lid'),
             $repository,
             $tokens,
             $em,

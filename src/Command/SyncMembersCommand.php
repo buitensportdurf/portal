@@ -96,6 +96,12 @@ class SyncMembersCommand extends Command
             return 'not in Conscribo';
         }
 
-        return sprintf('relation %s, start %s, end %s', $membership->code ?? '?', $membership->start ?? '-', $membership->end ?? '-');
+        return sprintf(
+            'relation %s, %sstart %s, end %s',
+            $membership->code ?? '?',
+            $membership->inGroup === false ? 'not in the members\' group, ' : '',
+            $membership->start ?? '-',
+            $membership->end ?? '-',
+        );
     }
 }

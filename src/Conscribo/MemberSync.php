@@ -22,7 +22,7 @@ use Symfony\Contracts\Cache\CacheInterface;
  *   belongs to a member.
  *
  * Switching off only happens with CONSCRIBO_SWITCH_OFF on. Until then the accounts it would switch
- * off are only listed (notMembers), so the membership dates in Conscribo can be checked first.
+ * off are only listed (notMembers), so the administration in Conscribo can be checked first.
  *
  * Guests are left alone, and so are accounts marked exempt. People who manage accounts are only
  * reported, so a mistake in Conscribo cannot lock out those who would fix it. When more accounts
@@ -52,7 +52,7 @@ readonly class MemberSync
     {
         $members = $this->directory->all();
         if (!$members->hasMembers()) {
-            throw new ConscriboException('Conscribo lists no members at all; check the membership field settings.');
+            throw new ConscriboException('Conscribo lists no members at all; check the membership group and field settings.');
         }
 
         $report = new MemberSyncReport($dryRun, $members, $this->switchOff);

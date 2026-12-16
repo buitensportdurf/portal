@@ -143,4 +143,52 @@ class ConscriboClientTest extends TestCase
         self::assertNull($this->client([])->findByCode('', ['code']));
         self::assertSame([], $this->requests);
     }
+
+    private static function groupList(): JsonMockResponse
+    {
+        return new JsonMockResponse(['status' => 200, 'entityGroups' => [
+            ['id' => '15', 'name' => 'Ex-leden', 'type' => 'archive', 'members' => [['entityId' => '3', 'entityType' => 'persoon']]],
+            ['id' => '6', 'name' => 'Leden', 'type' => 'universal', 'members' => [
+                ['entityId' => '1', 'entityType' => 'persoon'],
+                ['entityId' => '2', 'entityType' => 'leverancier'],
+                ['entityId' => 4, 'entityType' => 'persoon'],
+            ]],
+        ]]);
+    }
+
+    public function testReadsThePeopleInAGroup(): void
+    {
+        self::assertSame(['1', '4'], $this->client([self::groupList()])->groupMembers('leden'));
+        self::assertSame('GET', $this->requests[1]['method']);
+        self::assertSame('https://api.secure.conscribo.nl/durf/relations/groups/', $this->requests[1]['url']);
+    }
+
+    public function testReportsAMissingGroup(): void
+    {
+        $client = $this->client([self::groupList()]);
+
+        $this->expectException(ConscriboException::class);
+        $this->expectExceptionMessage('no group "Members"');
+        $client->groupMembers('Members');
+    }
+
+    public function testRefusesMaskedRelationNumbers(): void
+    {
+        // Without rights on the field, everyone has this same "number"
+        $client = $this->client([self::relations([['code' => 'Vertrouwelijk', 'email' => 'a@example.com']])]);
+
+        $this->expectException(ConscriboException::class);
+        $this->expectExceptionMessage('may not see the relation numbers');
+        $client->all([]);
+    }
+
+    public function testRefusesMaskedRelationNumbersInAGroup(): void
+    {
+        $client = $this->client([new JsonMockResponse(['status' => 200, 'entityGroups' => [
+            ['name' => 'Leden', 'members' => [['entityId' => 'Vertrouwelijk', 'entityType' => 'persoon']]],
+        ]])]);
+
+        $this->expectException(ConscriboException::class);
+        $client->groupMembers('Leden');
+    }
 }

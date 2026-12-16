@@ -3,7 +3,7 @@
 namespace App\Conscribo;
 
 /**
- * What Conscribo says about one email address: the status, and the dates it is based on, so an
+ * What Conscribo says about one email address: the status, and what it is based on, so an
  * admin can see why someone does or does not count as a member.
  */
 final readonly class Membership
@@ -15,6 +15,8 @@ final readonly class Membership
         public ?string      $end = null,
         /** The relation number, when the membership is that of one person */
         public ?string      $code = null,
+        /** Whether they are in the members' group; null when that is not checked */
+        public ?bool        $inGroup = null,
     ) {}
 
     /**
@@ -32,6 +34,6 @@ final readonly class Membership
         $best = $candidates[0] ?? new self(MemberStatus::Unknown);
 
         // Several people share the address: which one this account is, nobody knows
-        return count($memberships) > 1 ? new self($best->status, $best->start, $best->end) : $best;
+        return count($memberships) > 1 ? new self($best->status, $best->start, $best->end, inGroup: $best->inGroup) : $best;
     }
 }

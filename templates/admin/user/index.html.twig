@@ -58,11 +58,11 @@
         {% set non_members = report.notMembers|merge(report.switchedOff)|merge(report.blocked)|merge(report.keptManagers) %}
         <h4 class="mt-5">{{ 'Not a member according to Conscribo'|trans }}</h4>
         <p class="text-muted small">
-            {{ 'Active accounts whose address is not in Conscribo, or whose membership has not started or has ended.'|trans }}
+            {{ 'Active accounts whose address is not in Conscribo, or who are not in the members\' group there.'|trans }}
             {% if report.switchOff %}
                 {{ 'The nightly check switches them off (except people who manage accounts), unless you mark an account exempt from the membership check in the admin.'|trans }}
             {% else %}
-                {{ 'They are not switched off; check the dates in Conscribo, or mark an account exempt from the membership check in the admin.'|trans }}
+                {{ 'They are not switched off; check Conscribo, or mark an account exempt from the membership check in the admin.'|trans }}
             {% endif %}
             {{ 'Someone with a different email address in Conscribo: enter their relation number at Edit.'|trans }}
         </p>
@@ -93,7 +93,11 @@
                                 {% elseif membership is null %}
                                     <span class="text-muted">{{ 'Not found'|trans }}</span>
                                 {% else %}
-                                    {{ 'Start: {start}, end: {end}'|trans({start: membership.start ?? '-', end: membership.end ?? '-'}) }}
+                                    {% if membership.inGroup is same as(false) %}{{ 'Not in the members\' group'|trans }}<br>{% endif %}
+                                    <span class="{{ membership.inGroup is same as(false) ? 'text-muted small' }}">
+                                        {{- 'Member since: {date}'|trans({date: membership.start ?? '-'}) -}}
+                                        {%- if membership.end %}, {{ 'until: {date}'|trans({date: membership.end}) }}{% endif -%}
+                                    </span>
                                 {% endif %}
                             </td>
                             <td class="text-end">

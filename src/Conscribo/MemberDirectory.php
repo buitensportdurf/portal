@@ -8,18 +8,22 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Who is a member according to Durf's administration in Conscribo. Membership is read from a
- * start and an end date field; their names differ per administration, so they are configurable.
+ * Who is a member according to Durf's administration in Conscribo: the people in the members'
+ * group whose start date is not in the future and whose end date has not passed. The group and the
+ * date fields differ per administration, so they are configurable, and each can be left out.
+ * Without a group the start date is required, as nothing else then tells a member apart.
  */
 readonly class MemberDirectory
 {
     public function __construct(
         private ConscriboClient $client,
         private ClockInterface  $clock,
+        #[Autowire(env: 'CONSCRIBO_MEMBER_GROUP')]
+        private string          $group = '',
         #[Autowire(env: 'CONSCRIBO_MEMBER_START_FIELD')]
-        private string          $startField = 'startdatum_lid',
+        private string          $startField = '',
         #[Autowire(env: 'CONSCRIBO_MEMBER_END_FIELD')]
-        private string          $endField = 'einddatum_lid',
+        private string          $endField = '',
     ) {}
 
     public function isEnabled(): bool
@@ -40,10 +44,7 @@ readonly class MemberDirectory
      */
     public function membershipOf(string $email): Membership
     {
-        return Membership::best(array_map(
-            $this->membership(...),
-            $this->client->findByEmail($email, $this->fields()),
-        ));
+        return Membership::best($this->memberships($this->client->findByEmail($email, $this->fields())));
     }
 
     /**
@@ -57,7 +58,7 @@ readonly class MemberDirectory
         if ($user->conscriboCode !== null) {
             $relation = $this->client->findByCode($user->conscriboCode, $this->fields());
 
-            return $relation === null ? new Membership(MemberStatus::Unknown) : $this->membership($relation);
+            return $relation === null ? new Membership(MemberStatus::Unknown) : $this->memberships([$relation])[0];
         }
 
         return $this->membershipOf((string) $user->email);
@@ -71,8 +72,9 @@ readonly class MemberDirectory
     public function all(): MemberList
     {
         $byEmail = $byCode = [];
-        foreach ($this->client->all($this->fields()) as $relation) {
-            $membership = $this->membership($relation);
+        $relations = $this->client->all($this->fields());
+        foreach ($this->memberships($relations) as $i => $membership) {
+            $relation = $relations[$i];
             if ($membership->code !== null) {
                 $byCode[$membership->code] = $membership;
             }
@@ -91,27 +93,44 @@ readonly class MemberDirectory
     }
 
     /**
-     * @param array<string, mixed> $relation
+     * @param list<array<string, mixed>> $relations
+     * @return list<Membership> in the same order
+     * @throws ConscriboException
      */
-    private function membership(array $relation): Membership
+    private function memberships(array $relations): array
     {
+        if ($relations === []) {
+            return [];
+        }
+        $group = $this->group === '' ? null : array_fill_keys($this->client->groupMembers($this->group), true);
+
+        return array_map(fn(array $relation) => $this->membership($relation, $group), $relations);
+    }
+
+    /**
+     * @param array<string, mixed> $relation
+     * @param array<string, true>|null $group the relation numbers in the members' group; null without a group
+     */
+    private function membership(array $relation, ?array $group): Membership
+    {
+        $code = trim((string) ($relation['code'] ?? ''));
+        $inGroup = $group === null ? null : isset($group[$code]);
         // Plain dates, compared as text: a time zone could otherwise move the end date a day
         $today = $this->clock->now()->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d');
         $start = self::date($relation[$this->startField] ?? null);
         $end = self::date($relation[$this->endField] ?? null);
-        $member = $start !== null && $start <= $today && ($end === null || $end >= $today);
+        $member = ($inGroup ?? $start !== null) && ($start === null || $start <= $today) && ($end === null || $end >= $today);
 
-        $code = trim((string) ($relation['code'] ?? ''));
-
-        return new Membership($member ? MemberStatus::Member : MemberStatus::NotMember, $start, $end, $code === '' ? null : $code);
+        return new Membership($member ? MemberStatus::Member : MemberStatus::NotMember, $start, $end, $code === '' ? null : $code, $inGroup);
     }
 
     /**
-     * A date as "Y-m-d", or null when empty: Conscribo gives that as null, "" or "0000-00-00".
+     * A date as "Y-m-d", or null when empty: Conscribo gives that as null, "" or "0000-00-00",
+     * and as "1111-11-11" when this user may not see the field.
      */
     private static function date(mixed $value): ?string
     {
-        if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) || $value === '0000-00-00') {
+        if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) || in_array($value, ['0000-00-00', '1111-11-11'], true)) {
             return null;
         }
 
@@ -123,6 +142,6 @@ readonly class MemberDirectory
      */
     private function fields(): array
     {
-        return ['code', $this->startField, $this->endField];
+        return array_values(array_filter(['code', $this->startField, $this->endField], fn(string $field) => $field !== ''));
     }
 }

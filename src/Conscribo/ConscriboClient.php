@@ -17,6 +17,8 @@ class ConscriboClient
 {
     public const string API_VERSION = '1.20260414';
     private const int PAGE_SIZE = 1000;
+    /** What Conscribo gives, without an error, for a text field this user may not see */
+    private const string MASKED = 'Vertrouwelijk';
 
     private ?string $sessionId = null;
 
@@ -95,6 +97,30 @@ class ConscriboClient
     }
 
     /**
+     * The relation numbers of the people in the group with this name.
+     *
+     * @return list<string>
+     * @throws ConscriboException also when there is no such group
+     */
+    public function groupMembers(string $name): array
+    {
+        $name = trim($name);
+        foreach ($this->request('GET', 'relations/groups/')['entityGroups'] ?? [] as $group) {
+            if (strcasecmp(trim((string) ($group['name'] ?? '')), $name) !== 0) {
+                continue;
+            }
+            $people = array_filter(
+                array_values((array) ($group['members'] ?? [])),
+                fn(array $member) => ($member['entityType'] ?? 'persoon') === 'persoon',
+            );
+
+            return array_values(array_map(fn(array $member) => self::visibleCode($member['entityId'] ?? ''), $people));
+        }
+
+        throw new ConscriboException(sprintf('Conscribo has no group "%s", or this user may not see it.', $name));
+    }
+
+    /**
      * @param list<string> $fields
      * @param list<array<string, mixed>> $filters
      * @return list<array<string, mixed>>
@@ -114,6 +140,9 @@ class ConscriboClient
             ]);
             // Keyed "1", "2", ... rather than a list
             $page = array_values((array) ($data['relations'] ?? []));
+            foreach ($page as $relation) {
+                self::visibleCode($relation['code'] ?? '');
+            }
             array_push($relations, ...$page);
             $offset += self::PAGE_SIZE;
         } while (count($page) === self::PAGE_SIZE && $offset < (int) ($data['resultCount'] ?? 0));
@@ -122,10 +151,26 @@ class ConscriboClient
     }
 
     /**
+     * The relation number, unless it is masked: then everyone has the same one, and all people
+     * would be taken for one person.
+     *
+     * @throws ConscriboException
+     */
+    private static function visibleCode(mixed $code): string
+    {
+        $code = (string) $code;
+        if ($code === self::MASKED) {
+            throw new ConscriboException('This Conscribo user may not see the relation numbers (Relatienummer); give it read rights on that field.');
+        }
+
+        return $code;
+    }
+
+    /**
      * @return array<string, mixed>
      * @throws ConscriboException
      */
-    private function request(string $method, string $path, array $body): array
+    private function request(string $method, string $path, array $body = []): array
     {
         if (!$this->isEnabled()) {
             throw new ConscriboException('Conscribo is not configured.');
@@ -156,7 +201,7 @@ class ConscriboClient
     {
         try {
             $response = $this->httpClient->request($method, sprintf('https://api.secure.conscribo.nl/%s/%s', rawurlencode($this->account), $path), [
-                'json' => $body,
+                ...($body === [] ? [] : ['json' => $body]),
                 'headers' => ['X-Conscribo-API-Version' => self::API_VERSION] + $headers,
                 'timeout' => 15,
             ]);

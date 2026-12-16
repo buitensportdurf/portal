@@ -112,7 +112,8 @@ Set these in `.env.local` (locally) or in `shared/.env.local` on the server. The
 | `CONSCRIBO_ACCOUNT`       | Conscribo administration to check members against. Empty: no member check      |
 | `CONSCRIBO_USERNAME`      | Conscribo user with read rights on relations only                              |
 | `CONSCRIBO_PASSWORD`      | Its password                                                                   |
-| `CONSCRIBO_MEMBER_START_FIELD` / `_END_FIELD` | Relation fields with the membership dates (`startdatum_lid`, `einddatum_lid`) |
+| `CONSCRIBO_MEMBER_GROUP`  | Relation group that holds the members (`Leden`)                               |
+| `CONSCRIBO_MEMBER_START_FIELD` / `_END_FIELD` | Relation fields with the membership dates (`datum_lid`, none). Optional |
 | `CONSCRIBO_SWITCH_OFF`    | `1` to switch off accounts whose membership ended; `0` (default) only lists them |
 
 ### Member check (Conscribo)
@@ -126,10 +127,11 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   `CONSCRIBO_SWITCH_OFF=1`, an account whose membership ended, or whose address is not in Conscribo, is also switched
   off and logged out everywhere; it comes back on when the person is a member again. The committee gets a summary when
   something changed. Try it with `--dry-run`.
-- **User activation page**: lists the active accounts that are not a member according to Conscribo, with the dates
-  Conscribo has. Switching off stays off until that list looks right.
-- A member is someone whose start date has passed and whose end date (if any) has not. One member among people
-  sharing an address is enough.
+- **User activation page**: lists the active accounts that are not a member according to Conscribo, with what
+  Conscribo has on them. Switching off stays off until that list looks right.
+- A member is someone in the group *Leden* whose start date is not in the future (and whose end date, if there is a
+  field for it, has not passed). Durf's administration has no end date, so take people who leave out of *Leden*;
+  *Uit te schrijven leden* changes nothing by itself. One member among people sharing an address is enough.
 - **Relation number**: an account is linked to a person in Conscribo by their relation number (*Relatienummer*). It
   is filled in automatically when the address matches exactly one person (not for an address a family shares), and
   an admin can enter it for someone whose address differs. A linked account is checked by number, not by address.
@@ -139,8 +141,9 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   (only reported). Nothing changes when Conscribo fails or lists no members, or when more than 10% (at least 5)
   would be switched off at once; `--force` overrides that last one.
 - **Conscribo user**: make a user group with *Limiteren per relatietype*, only *Lezen* on *Personen*, no financial
-  rights, and a user that is only in that group (not in Beheerders). The email field and the membership date fields
-  are all it needs. Conscribo has no test server; develop against a demo account (three weeks) from their site.
+  rights, and a user that is only in that group (not in Beheerders). It must be able to see the fields
+  *Relatienummer*, *E-mailadres* and *Datum inschrijving*, and the relation groups; nothing else. Conscribo masks a
+  hidden field as "Vertrouwelijk" instead of reporting an error; the check refuses masked relation numbers. Conscribo has no test server; develop against a demo account (three weeks) from their site.
 
 ## Development
 

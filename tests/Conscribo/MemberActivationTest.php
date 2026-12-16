@@ -39,7 +39,7 @@ class MemberActivationTest extends KernelTestCase
         };
 
         return new MemberActivation(
-            new MemberDirectory($client, new MockClock('2026-12-06')),
+            new MemberDirectory($client, new MockClock('2026-12-06'), startField: 'startdatum_lid', endField: 'einddatum_lid'),
             $this->createStub(EntityManagerInterface::class),
             new ArrayAdapter(),
             new CommissionMailer($mailer, 'committee@example.com'),

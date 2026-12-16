@@ -4,9 +4,9 @@ namespace App\Conscribo;
 
 enum MemberStatus
 {
-    /** Membership has started and not ended (the end date itself still counts) */
+    /** In the members' group, and the membership has started and not ended (the end date itself still counts) */
     case Member;
-    /** Was a member: the membership has ended, or starts later */
+    /** In the administration, but not in the members' group, or the membership has ended or starts later */
     case NotMember;
     /** No person with this email address in the administration */
     case Unknown;

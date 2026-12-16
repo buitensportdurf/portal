@@ -20,6 +20,8 @@ class FakeConscriboClient extends ConscriboClient
         private readonly array $relations = [],
         private readonly bool  $fails = false,
         bool                   $enabled = true,
+        /** @var array<string, list<string>> relation numbers by group name */
+        private readonly array $groups = [],
     ) {
         parent::__construct(new MockHttpClient(), $enabled ? 'durf' : '', 'u', 'p');
     }
@@ -52,6 +54,15 @@ class FakeConscriboClient extends ConscriboClient
         }
 
         return null;
+    }
+
+    public function groupMembers(string $name): array
+    {
+        if ($this->fails) {
+            throw new ConscriboException('Conscribo could not be reached');
+        }
+
+        return $this->groups[$name] ?? throw new ConscriboException('No such group');
     }
 
     public function all(array $fields): array
