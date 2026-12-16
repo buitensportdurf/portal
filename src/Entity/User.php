@@ -101,6 +101,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public ?ActivationMethod $activatedBy = null;
 
     /**
+     * The last day they used the portal while logged in, kept by LastActiveListener. Only the day,
+     * to tell unused accounts apart; null when not seen since this is kept (December 2026).
+     */
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    public ?DateTimeImmutable $lastActiveOn = null;
+
+    /**
      * The language for the site and emails; null until the person picks one or logs in.
      */
     #[ORM\Column(length: 5, nullable: true, enumType: Language::class)]

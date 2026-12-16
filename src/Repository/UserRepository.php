@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\User;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
@@ -22,6 +23,21 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, User::class);
+    }
+
+    /**
+     * Straight to the database, so a request that only reads does not save whatever else it changed.
+     */
+    public function markActive(User $user, DateTimeImmutable $day): void
+    {
+        $this->createQueryBuilder('u')
+            ->update()
+            ->set('u.lastActiveOn', ':day')
+            ->where('u.id = :id')
+            ->setParameter('day', $day, 'date_immutable')
+            ->setParameter('id', $user->id, 'ulid')
+            ->getQuery()
+            ->execute();
     }
 
     /**

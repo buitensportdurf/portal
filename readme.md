@@ -137,6 +137,8 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   an admin can enter it for someone whose address differs. A linked account is checked by number, not by address.
 - Each account records when and how it was last activated: by the committee (the activation page or the admin), at
   registration through Conscribo, or by the nightly check. Accounts from before this have it empty.
+- The page also shows the day an account was last used (since December 2026; only the day is kept, and an admin
+  impersonating someone does not count).
 - Left alone: guests, accounts marked *Exempt from membership check* in the admin, and people who manage accounts
   (only reported). Nothing changes when Conscribo fails or lists no members, or when more than 10% (at least 5)
   would be switched off at once; `--force` overrides that last one.

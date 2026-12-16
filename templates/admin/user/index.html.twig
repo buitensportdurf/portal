@@ -77,6 +77,7 @@
                         <th>{{ 'Email'|trans }}</th>
                         <th>{{ 'Relation number'|trans }}</th>
                         <th>{{ 'In Conscribo'|trans }}</th>
+                        <th>{{ 'Last active'|trans }}</th>
                         <th></th>
                     </tr>
                     </thead>
@@ -100,6 +101,7 @@
                                     </span>
                                 {% endif %}
                             </td>
+                            <td>{{ user.lastActiveOn ? user.lastActiveOn|fdate : '-' }}</td>
                             <td class="text-end">
                                 <a class="btn btn-sm btn-outline-secondary" href="{{ ea_url().setController('App\\Controller\\Admin\\UserCrudController').setAction('edit').setEntityId(user.id) }}">{{ 'Edit'|trans }}</a>
                             </td>

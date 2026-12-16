@@ -96,6 +96,7 @@ class UserCrudController extends AbstractCrudController
         yield TextField::new('conscriboCode', t('Conscribo relation number'))
                        ->setHelp(t('Links the account to this person in Conscribo, for the membership check; needed when their email address differs. Filled in automatically when the address matches exactly one person.'))
                        ->hideOnIndex();
+        yield DateField::new('lastActiveOn', t('Last active'))->hideOnForm();
         yield DateTimeField::new('activatedAt', t('Activated'))->hideOnForm()->hideOnIndex();
         yield ChoiceField::new('activatedBy', t('Activated by'))->hideOnForm()->hideOnIndex()
                          ->setChoices(ActivationMethod::cases());
