@@ -201,7 +201,7 @@ months: maanden
 'My events': 'Mijn activiteiten'
 Name: Naam
 'Name: <strong>{name}</strong>': 'Naam: <strong>{name}</strong>'
-'Needed for activation, password resets and event updates': 'Nodig voor activatie, wachtwoordherstel en updates over activiteiten'
+'Already a member of Durf? Use the email address you signed up to Durf with, so we can recognise you. We also use it for password resets and event updates.': 'Al lid van Durf? Gebruik het e-mailadres waarmee je je bij Durf hebt ingeschreven, zodat we je herkennen. We gebruiken het ook voor het herstellen van je wachtwoord en updates over activiteiten.'
 'Needed to change your email or password': 'Nodig om je e-mailadres of wachtwoord te wijzigen'
 Never: Nooit
 'New password': 'Nieuw wachtwoord'

@@ -25,7 +25,7 @@ class RegistrationFormType extends AbstractType
             ->add('name', TextType::class, ['label' => t('Full name (first and last name)')])
             ->add('email', EmailType::class, [
                 'label' => t('Email'),
-                'help' => t('Needed for activation, password resets and event updates'),
+                'help' => t('Already a member of Durf? Use the email address you signed up to Durf with, so we can recognise you. We also use it for password resets and event updates.'),
                 'constraints' => [new NotBlank(), new Email()],
             ])
         ;

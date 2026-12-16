@@ -201,7 +201,7 @@ months: months
 'My events': 'My events'
 Name: Name
 'Name: <strong>{name}</strong>': 'Name: <strong>{name}</strong>'
-'Needed for activation, password resets and event updates': 'Needed for activation, password resets and event updates'
+'Already a member of Durf? Use the email address you signed up to Durf with, so we can recognise you. We also use it for password resets and event updates.': 'Already a member of Durf? Use the email address you signed up to Durf with, so we can recognise you. We also use it for password resets and event updates.'
 'Needed to change your email or password': 'Needed to change your email or password'
 Never: Never
 'New password': 'New password'
