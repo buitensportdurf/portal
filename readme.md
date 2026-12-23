@@ -139,7 +139,7 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   an admin can enter it for someone whose address differs. A linked account is checked by number, not by address.
 - Each account records when and how it was last activated: by the committee (the activation page or the admin), at
   registration through Conscribo, or by the nightly check. Accounts from before this have it empty.
-- For an account whose address is not in Conscribo, the page suggests people with a similar name
+- For an account whose address is not in Conscribo, the page suggests people with a similar name (only the name)
   (`CONSCRIBO_NAME_FIELD`): accents, word order and particles are ignored, and a small typo or an initial is allowed.
   A suggestion only: change the address or enter the relation number yourself. People whose address another account
   uses are left out.
