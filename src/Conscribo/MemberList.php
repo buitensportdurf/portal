@@ -33,7 +33,7 @@ final readonly class MemberList
 
     public function hasMembers(): bool
     {
-        foreach ($this->byCode as $membership) {
+        foreach ([...array_values($this->byCode), ...array_values($this->byEmail)] as $membership) {
             if ($membership->status === MemberStatus::Member) {
                 return true;
             }

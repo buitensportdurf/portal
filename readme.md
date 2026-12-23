@@ -131,7 +131,9 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   Conscribo has on them. Switching off stays off until that list looks right.
 - A member is someone in the group *Leden* whose start date is not in the future (and whose end date, if there is a
   field for it, has not passed). Durf's administration has no end date, so take people who leave out of *Leden*;
-  *Uit te schrijven leden* changes nothing by itself. One member among people sharing an address is enough.
+  *Uit te schrijven leden* changes nothing by itself.
+  With `CONSCRIBO_MEMBER_GROUP` and `_START_FIELD` both empty, everyone in Conscribo counts as a member; archived former
+  members are not in it. That needs no relation numbers, but links no accounts to them either. One member among people sharing an address is enough.
 - **Relation number**: an account is linked to a person in Conscribo by their relation number (*Relatienummer*). It
   is filled in automatically when the address matches exactly one person (not for an address a family shares), and
   an admin can enter it for someone whose address differs. A linked account is checked by number, not by address.
@@ -145,7 +147,7 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
 - **Conscribo user**: make a user group with *Limiteren per relatietype*, only *Lezen* on *Personen*, no financial
   rights, and a user that is only in that group (not in Beheerders). It must be able to see the fields
   *Relatienummer*, *E-mailadres* and *Datum inschrijving*, and the relation groups; nothing else. Conscribo masks a
-  hidden field as "Vertrouwelijk" instead of reporting an error; the check refuses masked relation numbers. Conscribo has no test server; develop against a demo account (three weeks) from their site.
+  hidden field as "Vertrouwelijk" instead of reporting an error; the group check refuses masked relation numbers. Conscribo has no test server; develop against a demo account (three weeks) from their site.
 
 ## Development
 

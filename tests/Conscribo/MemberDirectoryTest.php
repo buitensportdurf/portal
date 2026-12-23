@@ -89,6 +89,18 @@ class MemberDirectoryTest extends TestCase
         self::assertTrue($membership->inGroup);
     }
 
+    public function testWithoutGroupOrStartDateEveryoneInTheAdministrationIsAMember(): void
+    {
+        // Until the relation numbers are visible: archived former members are not in the search at all
+        $directory = new MemberDirectory(new FakeConscriboClient([['code' => null, 'email' => 'a@example.com', 'datum_lid' => '1111-11-11']]), new MockClock('2026-12-23'));
+
+        self::assertSame(MemberStatus::Member, $directory->statusOf('a@example.com'));
+        self::assertSame(MemberStatus::Unknown, $directory->statusOf('b@example.com'));
+        $list = $directory->all();
+        self::assertSame([], $list->byCode);
+        self::assertTrue($list->hasMembers());
+    }
+
     public function testAMissingGroupIsAnErrorNotAnEmptyOne(): void
     {
         $this->expectException(ConscriboException::class);

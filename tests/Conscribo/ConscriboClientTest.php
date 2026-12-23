@@ -172,14 +172,12 @@ class ConscriboClientTest extends TestCase
         $client->groupMembers('Members');
     }
 
-    public function testRefusesMaskedRelationNumbers(): void
+    public function testDropsMaskedRelationNumbers(): void
     {
         // Without rights on the field, everyone has this same "number"
-        $client = $this->client([self::relations([['code' => 'Vertrouwelijk', 'email' => 'a@example.com']])]);
+        $client = $this->client([self::relations([['code' => 'Vertrouwelijk', 'email' => 'a@example.com'], ['code' => 'Vertrouwelijk', 'email' => 'b@example.com']])]);
 
-        $this->expectException(ConscriboException::class);
-        $this->expectExceptionMessage('may not see the relation numbers');
-        $client->all([]);
+        self::assertSame([null, null], array_column($client->all([]), 'code'));
     }
 
     public function testRefusesMaskedRelationNumbersInAGroup(): void

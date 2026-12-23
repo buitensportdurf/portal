@@ -140,9 +140,13 @@ class ConscriboClient
             ]);
             // Keyed "1", "2", ... rather than a list
             $page = array_values((array) ($data['relations'] ?? []));
-            foreach ($page as $relation) {
-                self::visibleCode($relation['code'] ?? '');
+            foreach ($page as &$relation) {
+                // Masked, everyone would share one number and be taken for one person: no number then
+                if (($relation['code'] ?? null) === self::MASKED) {
+                    $relation['code'] = null;
+                }
             }
+            unset($relation);
             array_push($relations, ...$page);
             $offset += self::PAGE_SIZE;
         } while (count($page) === self::PAGE_SIZE && $offset < (int) ($data['resultCount'] ?? 0));

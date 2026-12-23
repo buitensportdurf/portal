@@ -11,7 +11,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Who is a member according to Durf's administration in Conscribo: the people in the members'
  * group whose start date is not in the future and whose end date has not passed. The group and the
  * date fields differ per administration, so they are configurable, and each can be left out.
- * Without a group the start date is required, as nothing else then tells a member apart.
+ * Without a group the start date is required, if there is a field for it. With neither, everyone
+ * in the administration counts as a member: archived former members are not in it.
  */
 readonly class MemberDirectory
 {
@@ -119,7 +120,7 @@ readonly class MemberDirectory
         $today = $this->clock->now()->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d');
         $start = self::date($relation[$this->startField] ?? null);
         $end = self::date($relation[$this->endField] ?? null);
-        $member = ($inGroup ?? $start !== null) && ($start === null || $start <= $today) && ($end === null || $end >= $today);
+        $member = ($inGroup ?? ($this->startField === '' || $start !== null)) && ($start === null || $start <= $today) && ($end === null || $end >= $today);
 
         return new Membership($member ? MemberStatus::Member : MemberStatus::NotMember, $start, $end, $code === '' ? null : $code, $inGroup);
     }
