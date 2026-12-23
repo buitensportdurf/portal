@@ -25,6 +25,9 @@ readonly class MemberDirectory
         private string          $startField = '',
         #[Autowire(env: 'CONSCRIBO_MEMBER_END_FIELD')]
         private string          $endField = '',
+        /** The field with someone's full name, for suggestions on the user activation page */
+        #[Autowire(env: 'CONSCRIBO_NAME_FIELD')]
+        private string          $nameField = '',
     ) {}
 
     public function isEnabled(): bool
@@ -72,8 +75,8 @@ readonly class MemberDirectory
      */
     public function all(): MemberList
     {
-        $byEmail = $byCode = [];
-        $relations = $this->client->all($this->fields());
+        $byEmail = $byCode = $people = [];
+        $relations = $this->client->all([...$this->fields(), ...($this->nameField === '' ? [] : [$this->nameField])]);
         foreach ($this->memberships($relations) as $i => $membership) {
             $relation = $relations[$i];
             if ($membership->code !== null) {
@@ -83,9 +86,14 @@ readonly class MemberDirectory
             if ($email !== '') {
                 $byEmail[$email][] = $membership;
             }
+            $name = trim((string) ($relation[$this->nameField] ?? ''));
+            // Masked, every name reads "Vertrouwelijk"
+            if ($this->nameField !== '' && $name !== '' && $name !== 'Vertrouwelijk') {
+                $people[] = new Person($name, $email, $membership);
+            }
         }
 
-        return new MemberList(array_map(Membership::best(...), $byEmail), $byCode);
+        return new MemberList(array_map(Membership::best(...), $byEmail), $byCode, $people);
     }
 
     public static function normalize(string $email): string

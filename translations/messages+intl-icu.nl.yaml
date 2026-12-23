@@ -566,3 +566,5 @@ Account: Account
 'Switch off the account of "{name}" ({email})? They are logged out everywhere and get no email. Logging in again tells them their membership has ended. Enable them again in the admin.': 'Het account van "{name}" ({email}) uitschakelen? Diegene wordt overal uitgelogd en krijgt geen e-mail. Bij opnieuw inloggen staat er dat het lidmaatschap is beëindigd. Weer aanzetten kan in de admin.'
 '{name} is switched off': '{name} is uitgeschakeld'
 'You cannot switch off your own account': 'Je kunt je eigen account niet uitschakelen'
+'Name resembles:': 'Naam lijkt op:'
+'not a member': 'geen lid'

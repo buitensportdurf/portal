@@ -56,7 +56,8 @@ readonly class MemberSync
         }
 
         $report = new MemberSyncReport($dryRun, $members, $this->switchOff);
-        foreach ($this->users->findBy(['guest' => false]) as $user) {
+        $report->accounts = $this->users->findBy(['guest' => false]);
+        foreach ($report->accounts as $user) {
             $membership = $members->find($user);
             $checkable = $user->conscriboCode !== null || MemberDirectory::normalize((string) $user->email) !== '';
             $status = $checkable ? ($membership?->status ?? MemberStatus::Unknown) : null;

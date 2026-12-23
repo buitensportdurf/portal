@@ -52,6 +52,30 @@ class MemberSyncReport
     }
 
     /**
+     * Who this account might be in Conscribo, by name, when its address is not there.
+     *
+     * @return list<Person>
+     */
+    public function lookalikes(User $user): array
+    {
+        if ($this->membershipOf($user) !== null) {
+            return [];
+        }
+        $this->taken ??= array_fill_keys(array_filter(array_map(
+            fn(User $u) => MemberDirectory::normalize((string) $u->email),
+            $this->accounts,
+        )), true);
+
+        return $this->members->lookalikes($user, $this->taken);
+    }
+
+    /** @var list<User> every account compared, to leave their addresses out of suggestions */
+    public array $accounts = [];
+
+    /** @var array<string, true>|null */
+    private ?array $taken = null;
+
+    /**
      * Whether the committee should hear about this run. Managers kept on and non-members left on
      * are listed when there is news, but are no reason for an email every night by themselves; the
      * user activation page lists the non-members.

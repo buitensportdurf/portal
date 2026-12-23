@@ -101,6 +101,24 @@ class MemberDirectoryTest extends TestCase
         self::assertTrue($list->hasMembers());
     }
 
+    public function testSuggestsPeopleWithASimilarName(): void
+    {
+        $directory = new MemberDirectory(new FakeConscriboClient([
+            ['code' => null, 'email' => 'jeanet.j@example.com', 'weergavenaam' => 'Jeannet Jansen'],
+            ['code' => null, 'email' => 'taken@example.com', 'weergavenaam' => 'Jeanet Jansen'],
+            ['code' => null, 'email' => 'other@example.com', 'weergavenaam' => 'Jeanet Pietersen'],
+            ['code' => null, 'email' => 'hidden@example.com', 'weergavenaam' => 'Vertrouwelijk'],
+        ]), new MockClock('2026-12-23'), nameField: 'weergavenaam');
+        $user = new User();
+        $user->name = 'Jeanet Jansen';
+        $user->email = 'jeanet@example.org';
+
+        $found = $directory->all()->lookalikes($user, ['taken@example.com' => true]);
+
+        self::assertSame(['Jeannet Jansen'], array_map(fn($p) => $p->name, $found));
+        self::assertSame('jeanet.j@example.com', $found[0]->email);
+    }
+
     public function testAMissingGroupIsAnErrorNotAnEmptyOne(): void
     {
         $this->expectException(ConscriboException::class);

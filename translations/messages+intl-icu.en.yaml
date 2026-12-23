@@ -566,3 +566,5 @@ Account: Account
 'Switch off the account of "{name}" ({email})? They are logged out everywhere and get no email. Logging in again tells them their membership has ended. Enable them again in the admin.': 'Switch off the account of "{name}" ({email})? They are logged out everywhere and get no email. Logging in again tells them their membership has ended. Enable them again in the admin.'
 '{name} is switched off': '{name} is switched off'
 'You cannot switch off your own account': 'You cannot switch off your own account'
+'Name resembles:': 'Name resembles:'
+'not a member': 'not a member'

@@ -93,6 +93,10 @@
                                     <span class="text-danger">{{ 'This relation number does not exist'|trans }}</span>
                                 {% elseif membership is null %}
                                     <span class="text-muted">{{ 'Not found'|trans }}</span>
+                                    {% for person in report.lookalikes(user) %}
+                                        {% if loop.first %}<br><span class="small">{{ 'Name resembles:'|trans }}</span>{% endif %}
+                                        <br><span class="small"><strong>{{ person.name }}</strong> ({{ person.email ?: '-' }}){% if person.membership.status.name != 'Member' %} · {{ 'not a member'|trans }}{% endif %}</span>
+                                    {% endfor %}
                                 {% else %}
                                     {% if membership.inGroup is same as(false) %}{{ 'Not in the members\' group'|trans }}<br>{% endif %}
                                     <span class="{{ membership.inGroup is same as(false) ? 'text-muted small' }}">
