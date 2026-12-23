@@ -109,8 +109,7 @@ readonly class MemberSync
             $user->conscriboCode = $code;
         }
         foreach ($report->switchedOff as $user) {
-            $user->enabled = false;
-            $user->membershipEndedAt = $now;
+            $user->endMembership($now);
         }
         foreach ([...$report->switchedOn, ...$report->activated] as $user) {
             $user->activate(ActivationMethod::Sync, $now);

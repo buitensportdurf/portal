@@ -186,6 +186,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->activatedBy = $by;
     }
 
+    /**
+     * Switched off because they are no longer a member: by the nightly check, or by the committee
+     * from the user activation page. It keeps the account out of the pending registrations, and
+     * the nightly check switches it back on if they become a member again.
+     */
+    public function endMembership(DateTimeImmutable $at = new DateTimeImmutable()): void
+    {
+        $this->enabled = false;
+        $this->membershipEndedAt = $at;
+    }
+
     public function isActive(): bool
     {
         return $this->enabled;

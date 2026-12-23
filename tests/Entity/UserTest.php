@@ -275,4 +275,19 @@ class UserTest extends TestCase
         self::assertSame('hashed', $restored->getPassword());
         self::assertNull($restored->locale);
     }
+
+    public function testEndingTheMembershipSwitchesTheAccountOff(): void
+    {
+        $user = new User();
+        $user->enabled = true;
+
+        $user->endMembership(new \DateTimeImmutable('2026-12-23 10:00'));
+
+        self::assertFalse($user->enabled);
+        self::assertEquals(new \DateTimeImmutable('2026-12-23 10:00'), $user->membershipEndedAt);
+
+        $user->activate(\App\Entity\ActivationMethod::Committee);
+        self::assertTrue($user->enabled);
+        self::assertNull($user->membershipEndedAt);
+    }
 }

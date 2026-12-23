@@ -561,3 +561,8 @@ Account: Account
 'This relation number does not exist': 'This relation number does not exist'
 'Someone with a different email address in Conscribo: enter their relation number at Edit.': 'Someone with a different email address in Conscribo: enter their relation number at Edit.'
 'Last active': 'Last active'
+'Switch off': 'Switch off'
+'Switch off {name}': 'Switch off {name}'
+'Switch off the account of "{name}" ({email})? They are logged out everywhere and get no email. Logging in again tells them their membership has ended. Enable them again in the admin.': 'Switch off the account of "{name}" ({email})? They are logged out everywhere and get no email. Logging in again tells them their membership has ended. Enable them again in the admin.'
+'{name} is switched off': '{name} is switched off'
+'You cannot switch off your own account': 'You cannot switch off your own account'

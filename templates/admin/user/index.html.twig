@@ -102,7 +102,17 @@
                                 {% endif %}
                             </td>
                             <td>{{ user.lastActiveOn ? user.lastActiveOn|fdate : '-' }}</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                   data-bs-target="#confirmDeactivate{{ user.id }}">{{ 'Switch off'|trans }}</a>
+                                {{ include('components/_confirm_modal.html.twig', {
+                                    id: 'confirmDeactivate' ~ user.id,
+                                    title: 'Switch off {name}'|trans({name: user.name}),
+                                    message: 'Switch off the account of "{name}" ({email})? They are logged out everywhere and get no email. Logging in again tells them their membership has ended. Enable them again in the admin.'|trans({name: user.name, email: user.email}),
+                                    action_url: path('admin2_user_deactivate', {id: user.id}),
+                                    csrf_id: 'user-deactivate',
+                                    action_label: 'Switch off'|trans,
+                                }) }}
                                 <a class="btn btn-sm btn-outline-secondary" href="{{ ea_url().setController('App\\Controller\\Admin\\UserCrudController').setAction('edit').setEntityId(user.id) }}">{{ 'Edit'|trans }}</a>
                             </td>
                         </tr>
