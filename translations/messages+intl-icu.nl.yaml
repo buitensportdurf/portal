@@ -566,3 +566,5 @@ Account: Account
 'You cannot switch off your own account': 'Je kunt je eigen account niet uitschakelen'
 'Name resembles:': 'Naam lijkt op:'
 'not a member': 'geen lid'
+'Last event: {date}': 'Laatste activiteit: {date}'
+'Never joined an event': 'Nooit aangemeld voor een activiteit'

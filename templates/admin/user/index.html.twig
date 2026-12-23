@@ -107,7 +107,18 @@
                                     </span>
                                 {% endif %}
                             </td>
-                            <td>{{ user.lastActiveOn ? user.lastActiveOn|fdate : '-' }}</td>
+                            <td>
+                                {{ user.lastActiveOn ? user.lastActiveOn|fdate : '-' }}
+                                {% set last_event = last_events[user.id ~ ''] ?? null %}
+                                <br><span class="small text-muted">
+                                    {%- if last_event -%}
+                                        {{ 'Last event: {date}'|trans({date: last_event.startDate|fdate_short}) }}
+                                        (<a href="{{ path('event_event_show', last_event.routeParameters) }}">{{ last_event.name }}</a>)
+                                    {%- else -%}
+                                        {{ 'Never joined an event'|trans }}
+                                    {%- endif -%}
+                                </span>
+                            </td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
                                    data-bs-target="#confirmDeactivate{{ user.id }}">{{ 'Switch off'|trans }}</a>

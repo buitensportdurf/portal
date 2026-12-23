@@ -8,6 +8,7 @@ use App\Conscribo\MemberSync;
 use App\Entity\ActivationMethod;
 use App\Entity\Event\EventSubscription;
 use App\Entity\User;
+use App\Repository\Event\EventSubscriptionRepository;
 use App\Repository\Security\RememberMeTokenRepository;
 use App\Repository\UserRepository;
 use App\Service\EmailFactory;
@@ -39,7 +40,7 @@ class UserAdmin2Controller extends AbstractController
      * (asked live, as a dry run of the nightly check, so it changes nothing).
      */
     #[Route('/index', name: '_index')]
-    public function index(): Response
+    public function index(EventSubscriptionRepository $subscriptions): Response
     {
         $report = $conscriboError = null;
         if ($this->directory->isEnabled()) {
@@ -53,6 +54,10 @@ class UserAdmin2Controller extends AbstractController
         return $this->render('admin/user/index.html.twig', [
             'users' => $this->userRepository->findDisabled(),
             'report' => $report,
+            // When they last took part, to tell former members from members with another address
+            'last_events' => $report === null ? [] : $subscriptions->lastEventPerUser([
+                ...$report->notMembers, ...$report->switchedOff, ...$report->blocked, ...$report->keptManagers,
+            ]),
             'conscribo_error' => $conscriboError,
         ]);
     }

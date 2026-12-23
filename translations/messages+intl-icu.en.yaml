@@ -566,3 +566,5 @@ Account: Account
 'You cannot switch off your own account': 'You cannot switch off your own account'
 'Name resembles:': 'Name resembles:'
 'not a member': 'not a member'
+'Last event: {date}': 'Last event: {date}'
+'Never joined an event': 'Never joined an event'
