@@ -45,13 +45,12 @@ class ActiveUserCheckerTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testTellsAFormerMemberWhyTheAccountIsOff(): void
+    public function testLetsAFormerMemberInAsAGuest(): void
     {
-        $user = $this->createUser(false);
-        $user->membershipEndedAt = new \DateTimeImmutable('2026-12-06');
+        $user = $this->createUser();
+        $user->endMembership(new \DateTimeImmutable('2026-12-06'));
 
-        $this->expectException(AccountDisabledException::class);
-        $this->expectExceptionMessage('membership has ended');
         new ActiveUserChecker()->checkPostAuth($user);
+        $this->addToAssertionCount(1);
     }
 }

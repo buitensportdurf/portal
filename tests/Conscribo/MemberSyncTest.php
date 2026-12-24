@@ -28,7 +28,7 @@ class MemberSyncTest extends TestCase
     private function sync(array $users, array $relations, bool $fails = false, bool $switchOff = true): MemberSync
     {
         $repository = $this->createStub(UserRepository::class);
-        $repository->method('findBy')->willReturnCallback(fn(array $criteria) => $criteria === ['guest' => false] ? $users : self::fail('Unexpected query'));
+        $repository->method('findForMemberCheck')->willReturn(array_values(array_filter($users, fn(User $user) => !$user->guest || $user->membershipEndedAt !== null)));
         $tokens = $this->createStub(RememberMeTokenRepository::class);
         $tokens->method('deleteForUser')->willReturnCallback(function (User $user) {
             $this->loggedOut[] = $user;
@@ -88,7 +88,7 @@ class MemberSyncTest extends TestCase
 
         self::assertSame([$ended], $report->switchedOff);
         self::assertSame(4, $report->checked);
-        self::assertFalse($ended->enabled);
+        self::assertTrue($ended->isFormerMember());
         self::assertEquals(new DateTimeImmutable('2026-12-06 04:30'), $ended->membershipEndedAt);
         self::assertSame([$ended], $this->loggedOut);
         self::assertTrue($users[0]->enabled);
@@ -107,14 +107,14 @@ class MemberSyncTest extends TestCase
     public function testSwitchesAMemberAgainBackOn(): void
     {
         [$users, $relations] = self::members(2);
-        $back = self::user('back@example.com', enabled: false);
-        $back->membershipEndedAt = new DateTimeImmutable('2026-01-01');
+        $back = self::user('back@example.com');
+        $back->endMembership(new DateTimeImmutable('2026-01-01'));
         $relations[] = FakeConscriboClient::member('back@example.com', start: '2026-11-01');
 
         $report = $this->sync([...$users, $back], $relations)->sync();
 
         self::assertSame([$back], $report->switchedOn);
-        self::assertTrue($back->enabled);
+        self::assertFalse($back->guest);
         self::assertNull($back->membershipEndedAt);
     }
 
@@ -194,7 +194,7 @@ class MemberSyncTest extends TestCase
 
         self::assertSame([], $report->switchedOff);
         self::assertSame($leaving, $report->blocked);
-        self::assertTrue($leaving[0]->enabled);
+        self::assertFalse($leaving[0]->guest);
         self::assertTrue($report->hasNews());
     }
 
@@ -206,7 +206,7 @@ class MemberSyncTest extends TestCase
         $report = $this->sync([...$users, ...$leaving], $relations)->sync(force: true);
 
         self::assertCount(6, $report->switchedOff);
-        self::assertFalse($leaving[0]->enabled);
+        self::assertTrue($leaving[0]->guest);
     }
 
     public function testADryRunChangesNothing(): void
@@ -217,7 +217,7 @@ class MemberSyncTest extends TestCase
         $report = $this->sync([...$users, $ended], $relations)->sync(dryRun: true);
 
         self::assertSame([$ended], $report->switchedOff);
-        self::assertTrue($ended->enabled);
+        self::assertFalse($ended->guest);
         self::assertSame(0, $this->flushes);
         self::assertSame([], $this->loggedOut);
     }
@@ -232,7 +232,7 @@ class MemberSyncTest extends TestCase
             self::fail('Expected the sync to stop');
         } catch (ConscriboException) {
         }
-        self::assertTrue($user->enabled);
+        self::assertFalse($user->guest);
         self::assertSame(0, $this->flushes);
     }
 
@@ -244,18 +244,36 @@ class MemberSyncTest extends TestCase
         try {
             $this->sync([$user], [], fails: true)->sync();
         } finally {
-            self::assertTrue($user->enabled);
+            self::assertFalse($user->guest);
         }
     }
 
     public function testLeavesGuestsAlone(): void
     {
-        // The repository is only asked for non-guests; a guest never reaches the comparison
         [$users, $relations] = self::members(2);
+        // A guest who signed up for an event, with the address of a member: not their account to upgrade
+        $guest = self::user('member1@example.com');
+        $guest->guest = true;
 
-        $report = $this->sync($users, $relations)->sync();
+        $report = $this->sync([...$users, $guest], $relations)->sync();
 
         self::assertSame(2, $report->checked);
+        self::assertSame([], $report->switchedOn);
+        self::assertTrue($guest->guest);
+    }
+
+    public function testLeavesAFormerMemberWhoIsStillNoMemberAlone(): void
+    {
+        [$users, $relations] = self::members(2);
+        $former = self::user('former@example.com');
+        $former->endMembership(new DateTimeImmutable('2026-01-01'));
+
+        $report = $this->sync([...$users, $former], $relations)->sync();
+
+        self::assertSame(2, $report->checked);
+        self::assertSame([], $report->switchedOff);
+        self::assertSame([], $this->loggedOut);
+        self::assertTrue($former->isFormerMember());
     }
 
     public function testWithSwitchingOffOffItOnlyListsNonMembers(): void
@@ -270,8 +288,8 @@ class MemberSyncTest extends TestCase
 
         self::assertSame([$ended, $gone, $admin], $report->notMembers);
         self::assertSame([], $report->switchedOff);
-        self::assertTrue($ended->enabled);
-        self::assertTrue($gone->enabled);
+        self::assertFalse($ended->guest);
+        self::assertFalse($gone->guest);
         self::assertSame([], $this->loggedOut);
         self::assertFalse($report->switchOff);
         // Listed on the user activation page; no email every night about the same people

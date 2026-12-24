@@ -56,7 +56,8 @@ class ResetPasswordController extends AbstractController
             }
 
             $user = $this->userRepository->findByEmail((string) $form->get('email')->getData());
-            if ($user !== null && !$user->guest && !$this->recentlyRequested($user)) {
+            // Guests who joined for an event have no password; former members keep theirs
+            if ($user !== null && (!$user->guest || $user->isFormerMember()) && !$this->recentlyRequested($user)) {
                 $token = bin2hex(random_bytes(20));
                 $resetRequest = new ResetPasswordRequest();
                 $resetRequest->user = $user;

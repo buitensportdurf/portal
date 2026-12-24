@@ -31,9 +31,11 @@ class UserPhotoController extends AbstractController
     ) {}
 
     #[Route('', name: '_upload', methods: ['POST'])]
+    #[IsGranted('ROLE_MEMBER', message: 'Guest accounts have no profile photo')]
     public function upload(Request $request): Response
     {
-        $user = $this->member();
+        /** @var User $user */
+        $user = $this->getUser();
         $form = $this->createForm(PhotoType::class);
         $form->handleRequest($request);
 
@@ -61,9 +63,12 @@ class UserPhotoController extends AbstractController
 
     #[Route('/delete', name: '_delete', methods: ['POST'])]
     #[IsCsrfTokenValid('user_photo_delete')]
+    #[IsGranted('ROLE_MEMBER', message: 'Guest accounts have no profile photo')]
     public function delete(): Response
     {
-        $this->photos->delete($this->member());
+        /** @var User $user */
+        $user = $this->getUser();
+        $this->photos->delete($user);
         $this->em->flush();
         $this->addFlash('success', t('Your photo has been removed.'));
 
@@ -92,16 +97,5 @@ class UserPhotoController extends AbstractController
         $response->setImmutable();
 
         return $response;
-    }
-
-    private function member(): User
-    {
-        /** @var User $user */
-        $user = $this->getUser();
-        if ($user->guest) {
-            throw $this->createAccessDeniedException('Guest accounts have no profile photo');
-        }
-
-        return $user;
     }
 }

@@ -60,9 +60,9 @@
         <p class="text-muted small">
             {{ 'Active accounts whose address is not in Conscribo, or who are not in the members\' group there.'|trans }}
             {% if report.switchOff %}
-                {{ 'The nightly check switches them off (except people who manage accounts), unless you mark an account exempt from the membership check in the admin.'|trans }}
+                {{ 'The nightly check makes them guests (except people who manage accounts), unless you mark an account exempt from the membership check in the admin.'|trans }}
             {% else %}
-                {{ 'They are not switched off; check Conscribo, or mark an account exempt from the membership check in the admin.'|trans }}
+                {{ 'They are not made guests; check Conscribo, or mark an account exempt from the membership check in the admin.'|trans }}
             {% endif %}
             {{ 'Someone with a different email address in Conscribo: enter their relation number at Edit.'|trans }}
         </p>
@@ -121,14 +121,14 @@
                             </td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
-                                   data-bs-target="#confirmDeactivate{{ user.id }}">{{ 'Switch off'|trans }}</a>
+                                   data-bs-target="#confirmDeactivate{{ user.id }}">{{ 'Make guest'|trans }}</a>
                                 {{ include('components/_confirm_modal.html.twig', {
                                     id: 'confirmDeactivate' ~ user.id,
-                                    title: 'Switch off {name}'|trans({name: user.name}),
-                                    message: 'Switch off the account of "{name}" ({email})? They are logged out everywhere and get no email. Logging in again tells them their membership has ended. Enable them again in the admin.'|trans({name: user.name, email: user.email}),
+                                    title: 'Make {name} a guest'|trans({name: user.name}),
+                                    message: 'Make "{name}" ({email}) a guest? They are logged out everywhere and get no email. They can still log in, but only join events open to guests; logging in tells them why. The nightly check makes them a member again when they rejoin.'|trans({name: user.name, email: user.email}),
                                     action_url: path('admin2_user_deactivate', {id: user.id}),
                                     csrf_id: 'user-deactivate',
-                                    action_label: 'Switch off'|trans,
+                                    action_label: 'Make guest'|trans,
                                 }) }}
                                 <a class="btn btn-sm btn-outline-secondary" href="{{ ea_url().setController('App\\Controller\\Admin\\UserCrudController').setAction('edit').setEntityId(user.id) }}">{{ 'Edit'|trans }}</a>
                             </td>

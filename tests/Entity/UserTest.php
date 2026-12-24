@@ -276,18 +276,31 @@ class UserTest extends TestCase
         self::assertNull($restored->locale);
     }
 
-    public function testEndingTheMembershipSwitchesTheAccountOff(): void
+    public function testEndingTheMembershipMakesItAGuestAccount(): void
     {
         $user = new User();
         $user->enabled = true;
+        $user->setRoles(['ROLE_ADMIN']);
 
         $user->endMembership(new \DateTimeImmutable('2026-12-23 10:00'));
 
-        self::assertFalse($user->enabled);
+        self::assertTrue($user->enabled);
+        self::assertTrue($user->isFormerMember());
         self::assertEquals(new \DateTimeImmutable('2026-12-23 10:00'), $user->membershipEndedAt);
+        self::assertSame(['ROLE_USER', 'ROLE_GUEST'], $user->getRoles());
 
         $user->activate(\App\Entity\ActivationMethod::Committee);
-        self::assertTrue($user->enabled);
+        self::assertFalse($user->guest);
         self::assertNull($user->membershipEndedAt);
+        self::assertSame(['ROLE_ADMIN', 'ROLE_USER', 'ROLE_MEMBER'], $user->getRoles());
+    }
+
+    public function testAGuestWhoJoinedForAnEventIsNoFormerMember(): void
+    {
+        $user = new User();
+        $user->guest = true;
+
+        self::assertFalse($user->isFormerMember());
+        self::assertSame(['ROLE_USER', 'ROLE_GUEST'], $user->getRoles());
     }
 }

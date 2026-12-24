@@ -92,7 +92,7 @@ class UserCrudController extends AbstractCrudController
         yield BooleanField::new('membershipCheckExempt', t('Exempt from membership check'))
                           ->setHelp(t('Keep this account on even when the person is not a member in Conscribo'))
                           ->hideOnIndex();
-        yield DateTimeField::new('membershipEndedAt', t('Switched off: membership ended'))->hideOnForm();
+        yield DateTimeField::new('membershipEndedAt', t('Guest since: membership ended'))->hideOnForm();
         yield TextField::new('conscriboCode', t('Conscribo relation number'))
                        ->setHelp(t('Links the account to this person in Conscribo, for the membership check; needed when their email address differs. Filled in automatically when the address matches exactly one person.'))
                        ->hideOnIndex();
@@ -105,12 +105,14 @@ class UserCrudController extends AbstractCrudController
     }
 
     /**
-     * Switching an account on in the admin counts as activation by the committee.
+     * Switching an account on, or making a former member's account a member account again, counts
+     * as activation by the committee.
      */
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         $original = $entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance);
-        if ($entityInstance instanceof User && $entityInstance->enabled && !($original['enabled'] ?? true)) {
+        if ($entityInstance instanceof User && $entityInstance->enabled && !$entityInstance->guest
+            && (!($original['enabled'] ?? true) || $entityInstance->membershipEndedAt !== null)) {
             $entityInstance->activate(ActivationMethod::Committee);
         }
         parent::updateEntity($entityManager, $entityInstance);

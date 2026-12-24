@@ -76,15 +76,15 @@ class UserAdmin2Controller extends AbstractController
     }
 
     /**
-     * Switches off an active account of someone who is no longer a member, without emailing them,
-     * and logs out their devices. Logging in again tells them their membership has ended.
+     * Makes the account of someone who is no longer a member a guest account (User::endMembership),
+     * without emailing them, and logs out their devices. Logging in again tells them why.
      */
     #[Route('/{id}/deactivate', name: '_deactivate', methods: ['POST'])]
     #[IsCsrfTokenValid('user-deactivate')]
     public function deactivate(User $user, RememberMeTokenRepository $tokens): Response
     {
         if ($user === $this->getUser()) {
-            $this->addFlash('error', t('You cannot switch off your own account'));
+            $this->addFlash('error', t('You cannot make your own account a guest'));
             return $this->redirectToRoute('admin2_user_index');
         }
         if ($user->enabled && !$user->guest) {
@@ -93,7 +93,7 @@ class UserAdmin2Controller extends AbstractController
             // Without its login token, a device's session ends on its next request (LoggedOutDeviceListener)
             $tokens->deleteForUser($user);
         }
-        $this->addFlash('success', t('{name} is switched off', ['name' => $user->name]));
+        $this->addFlash('success', t('{name} is now a guest', ['name' => $user->name]));
 
         return $this->redirectToRoute('admin2_user_index');
     }

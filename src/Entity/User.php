@@ -49,6 +49,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToMany(targetEntity: Group::class, inversedBy: 'users')]
     private Collection $groups;
 
+    /**
+     * Guest access: only events open to guests, no profile, and none of their own or their groups'
+     * roles. Guests who signed up for an event have no password and log in by emailed link;
+     * former members (membershipEndedAt set) keep theirs, so switching them back on is all it takes.
+     */
     #[ORM\Column]
     public bool $guest = false;
 
@@ -65,8 +70,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public ?DateTimeImmutable $emailConfirmedAt = null;
 
     /**
-     * Set when app:members:sync switched the account off because the membership in Conscribo
-     * ended; cleared when it switches it back on. Null for accounts an admin switched off.
+     * Set when the membership ended (by the nightly check, or the committee on the user activation
+     * page), which turned the account into a guest; cleared when it becomes a member account again.
      */
     #[ORM\Column(nullable: true)]
     public ?DateTimeImmutable $membershipEndedAt = null;
@@ -178,23 +183,32 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return in_array($notification->value, $this->enabledPush, true);
     }
 
+    /**
+     * A member account: a pending registration, or a former member who is a member again.
+     */
     public function activate(ActivationMethod $by, DateTimeImmutable $at = new DateTimeImmutable()): void
     {
         $this->enabled = true;
+        $this->guest = false;
         $this->membershipEndedAt = null;
         $this->activatedAt = $at;
         $this->activatedBy = $by;
     }
 
     /**
-     * Switched off because they are no longer a member: by the nightly check, or by the committee
-     * from the user activation page. It keeps the account out of the pending registrations, and
-     * the nightly check switches it back on if they become a member again.
+     * No longer a member (according to the nightly check, or the committee on the user activation
+     * page): the account becomes a guest. They can still log in and join events open to guests,
+     * and the nightly check makes it a member account again if they rejoin.
      */
     public function endMembership(DateTimeImmutable $at = new DateTimeImmutable()): void
     {
-        $this->enabled = false;
+        $this->guest = true;
         $this->membershipEndedAt = $at;
+    }
+
+    public function isFormerMember(): bool
+    {
+        return $this->guest && $this->membershipEndedAt !== null;
     }
 
     public function isActive(): bool
@@ -215,13 +229,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getRoles(): array
     {
+        // Stored and group roles stay for when a former member rejoins, but count for nothing meanwhile
+        if ($this->guest) {
+            return ['ROLE_USER', 'ROLE_GUEST'];
+        }
         $roles = $this->roles;
         foreach ($this->groups as $group) {
             $roles = array_merge($roles, $group->roles);
         }
         $roles[] = 'ROLE_USER';
+        $roles[] = 'ROLE_MEMBER';
 
-        return array_unique($roles);
+        return array_values(array_unique($roles));
     }
 
     public function setRoles(array $roles): static

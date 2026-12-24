@@ -17,11 +17,11 @@
 {% block body %}
     <p>{{ 'Tonight the portal compared the accounts with the member administration in Conscribo.'|trans }}</p>
     {% if report.blocked is not empty %}
-        <p><strong>{{ 'Nobody was switched off: {count} accounts would have been at once, which looks like a wrong setting rather than members leaving. Check the membership fields in Conscribo and the portal settings; if it is right after all, run app:members:sync --force.'|trans({count: report.blocked|length}) }}</strong></p>
+        <p><strong>{{ 'Nobody was made a guest: {count} accounts would have been at once, which looks like a wrong setting rather than members leaving. Check the membership fields in Conscribo and the portal settings; if it is right after all, run app:members:sync --force.'|trans({count: report.blocked|length}) }}</strong></p>
     {% endif %}
-    {{ _self.people('Switched off, because the membership has ended or the address is not in Conscribo:'|trans, report.switchedOff) }}
-    {{ _self.people('Would have been switched off:'|trans, report.blocked) }}
-    {{ _self.people('Switched back on, because they are a member again:'|trans, report.switchedOn) }}
+    {{ _self.people('Made guests, because the membership has ended or the address is not in Conscribo:'|trans, report.switchedOff) }}
+    {{ _self.people('Would have been made guests:'|trans, report.blocked) }}
+    {{ _self.people('Member accounts again, because they are a member again:'|trans, report.switchedOn) }}
     {{ _self.people('Activated, because the registration belongs to a member:'|trans, report.activated) }}
     {{ _self.people('Not a member, but left on because they manage accounts:'|trans, report.keptManagers) }}
     <p>{{ 'An account that should stay on without membership can be marked exempt from the membership check in the admin.'|trans }}</p>

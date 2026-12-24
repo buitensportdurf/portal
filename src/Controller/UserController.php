@@ -38,6 +38,7 @@ class UserController extends AbstractController
     ) {}
 
     #[Route('/profile', name: '_profile')]
+    #[IsGranted('ROLE_MEMBER', message: 'You cannot access this page with a guest account')]
     public function profile(
         Request                     $request,
         UserPasswordHasherInterface $userPasswordHasher,
@@ -47,9 +48,6 @@ class UserController extends AbstractController
     {
         /** @var User $user */
         $user = $this->getUser();
-        if ($user->guest) {
-            throw $this->createAccessDeniedException('You cannot access this page with a guest account');
-        }
 
         $user->locale ??= Language::fromRequest($request);
         $form = $this->createForm(ProfileType::class, $user, ['current_email' => $user->email]);
@@ -102,6 +100,7 @@ class UserController extends AbstractController
      * and the address, expires after a day and only works for the logged-in owner.
      */
     #[Route('/email/confirm', name: '_email_confirm')]
+    #[IsGranted('ROLE_MEMBER')]
     public function confirmEmail(Request $request): Response
     {
         /** @var User $user */

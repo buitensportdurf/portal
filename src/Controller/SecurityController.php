@@ -258,6 +258,8 @@ class SecurityController extends AbstractController
             $user->password = $userPasswordHasher->hashPassword($user, $form->get('plainPassword')->getData());
             $user->guest = false;
             $user->enabled = false;
+            // A former member who registers again waits for activation like anyone else
+            $user->membershipEndedAt = null;
             // They got here through the login link mailed to the address, so it is theirs
             $user->emailConfirmedAt = new \DateTimeImmutable();
             $this->repository->add($user);

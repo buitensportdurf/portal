@@ -39,6 +39,11 @@
                         {{ msg|trans }}
                     </div>
                 {% endfor %}
+                {% for msg in app.session.flashBag.get('info') %}
+                    <div class="alert alert-info my-2">
+                        {{ msg|trans }}
+                    </div>
+                {% endfor %}
             {% endblock %}
         </div>
     </div>

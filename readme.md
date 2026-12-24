@@ -22,7 +22,7 @@ Members sign up for events, organisers plan them, and everyone gets them in thei
 - **Accounts**: registration with email verification, password reset, and groups with roles. Members stay logged in
   for a year per device, and can see and log out their devices.
 - **Member check** (Conscribo): a member's new account is active as soon as they confirm their email address, and a
-  nightly job switches accounts off when the membership ends. See [Member check](#member-check-conscribo).
+  nightly job makes accounts guests when the membership ends. See [Member check](#member-check-conscribo).
 - **Admin** (EasyAdmin) for users, groups, tags, events and subscriptions.
 - **Languages**: Dutch (default) and English, picked from the browser and remembered per user.
 
@@ -114,7 +114,7 @@ Set these in `.env.local` (locally) or in `shared/.env.local` on the server. The
 | `CONSCRIBO_PASSWORD`      | Its password                                                                   |
 | `CONSCRIBO_MEMBER_GROUP`  | Relation group that holds the members (`Leden`)                               |
 | `CONSCRIBO_MEMBER_START_FIELD` / `_END_FIELD` | Relation fields with the membership dates (`datum_lid`, none). Optional |
-| `CONSCRIBO_SWITCH_OFF`    | `1` to switch off accounts whose membership ended; `0` (default) only lists them |
+| `CONSCRIBO_SWITCH_OFF`    | `1` to make accounts guests when the membership ended; `0` (default) only lists them |
 
 ### Member check (Conscribo)
 
@@ -124,11 +124,15 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   so nothing is looked up before). Is the address a member's, the account is active at once and the committee gets a
   note; otherwise it waits for the committee as before. A guest turning into a member is checked right away.
 - **Nightly** (`app:members:sync`, 04:30): confirmed registrations of members are activated. With
-  `CONSCRIBO_SWITCH_OFF=1`, an account whose membership ended, or whose address is not in Conscribo, is also switched
-  off and logged out everywhere; it comes back on when the person is a member again. The committee gets a summary when
+  `CONSCRIBO_SWITCH_OFF=1`, an account whose membership ended, or whose address is not in Conscribo, also becomes
+  a guest account and is logged out everywhere; it becomes a member account again when the person rejoins. The committee gets a summary when
   something changed. Try it with `--dry-run`.
 - **User activation page**: lists the active accounts that are not a member according to Conscribo, with what
-  Conscribo has on them. Switching off stays off until that list looks right.
+  Conscribo has on them, and a button to make one a guest by hand (no email). Doing it nightly stays off until that
+  list looks right.
+- **Former members** keep their account, password and history, but as a guest: they can log in and join events open
+  to guests, and their own and their groups' roles count for nothing. Logging in tells them why. Registering again with
+  the same address turns it back into a pending registration.
 - A member is someone in the group *Leden* whose start date is not in the future (and whose end date, if there is a
   field for it, has not passed). Durf's administration has no end date, so take people who leave out of *Leden*;
   *Uit te schrijven leden* changes nothing by itself.
@@ -147,7 +151,7 @@ Durf's member administration is in [Conscribo](https://www.conscribo.nl/APIDocs)
   impersonating someone does not count).
 - Left alone: guests, accounts marked *Exempt from membership check* in the admin, and people who manage accounts
   (only reported). Nothing changes when Conscribo fails or lists no members, or when more than 10% (at least 5)
-  would be switched off at once; `--force` overrides that last one.
+  would be made guests at once; `--force` overrides that last one.
 - **Conscribo user**: make a user group with *Limiteren per relatietype*, only *Lezen* on *Personen*, no financial
   rights, and a user that is only in that group (not in Beheerders). It must be able to see the fields
   *Relatienummer*, *E-mailadres* and *Datum inschrijving*, and the relation groups; nothing else. Conscribo masks a
@@ -196,11 +200,14 @@ languages, so add new texts to both files.
 
 ### Roles
 
-Roles are given to users directly or through groups.
+Roles are given to users directly or through groups. `ROLE_USER`, `ROLE_GUEST` and `ROLE_MEMBER` follow from the
+account itself; a guest gets none of the others, even when stored on the account or its groups.
 
 | Role                    | May                                                     |
 |-------------------------|---------------------------------------------------------|
-| `ROLE_USER`             | Subscribe to events (every logged-in member)            |
+| `ROLE_USER`             | Every logged-in account, guests included                |
+| `ROLE_GUEST`            | Guests (former members too): only events open to guests |
+| `ROLE_MEMBER`           | Every member account: all events, profile               |
 | `ROLE_EVENT_EDIT`       | Create and edit events                                  |
 | `ROLE_EVENT_RECURRING`  | Manage recurring events                                 |
 | `ROLE_EVENT_ADMIN`      | Both of the above                                       |

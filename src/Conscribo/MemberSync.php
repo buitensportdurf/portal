@@ -15,16 +15,16 @@ use Symfony\Contracts\Cache\CacheInterface;
 /**
  * Keeps portal accounts in line with Durf's administration in Conscribo, once a night:
  *
- * - a member account whose membership ended (or whose address is no longer there) is switched off,
- *   and logged out on every device;
- * - an account switched off that way is switched back on when the person is a member again;
+ * - a member account whose membership ended (or whose address is no longer there) becomes a guest
+ *   account (User::endMembership), and is logged out on every device;
+ * - such a former member's account becomes a member account again when they rejoin;
  * - a confirmed registration still waiting for the committee is activated once its address
  *   belongs to a member.
  *
  * Switching off only happens with CONSCRIBO_SWITCH_OFF on. Until then the accounts it would switch
  * off are only listed (notMembers), so the administration in Conscribo can be checked first.
  *
- * Guests are left alone, and so are accounts marked exempt. People who manage accounts are only
+ * Other guests are left alone, and so are accounts marked exempt. People who manage accounts are only
  * reported, so a mistake in Conscribo cannot lock out those who would fix it. When more accounts
  * would be switched off at once than MAX_SHARE allows, nobody is: that smells like a wrong setting.
  */
@@ -56,7 +56,7 @@ readonly class MemberSync
         }
 
         $report = new MemberSyncReport($dryRun, $members, $this->switchOff);
-        $report->accounts = $this->users->findBy(['guest' => false]);
+        $report->accounts = $this->users->findForMemberCheck();
         foreach ($report->accounts as $user) {
             $membership = $members->find($user);
             $checkable = $user->conscriboCode !== null || MemberDirectory::normalize((string) $user->email) !== '';
@@ -66,7 +66,11 @@ readonly class MemberSync
                 $report->linked[] = ['user' => $user, 'code' => $membership->code];
             }
 
-            if ($user->enabled) {
+            if ($user->isFormerMember()) {
+                if ($status === MemberStatus::Member) {
+                    $report->switchedOn[] = $user;
+                }
+            } elseif ($user->enabled) {
                 if ($user->membershipCheckExempt) {
                     continue;
                 }
@@ -82,8 +86,6 @@ readonly class MemberSync
                         $report->switchedOff[] = $user;
                     }
                 }
-            } elseif ($status === MemberStatus::Member && $user->membershipEndedAt !== null) {
-                $report->switchedOn[] = $user;
             } elseif ($status === MemberStatus::Member && ($user->emailConfirmedAt !== null || $user->conscriboCode !== null)) {
                 // A confirmed address, or an admin linked the account to the relation
                 $report->activated[] = $user;

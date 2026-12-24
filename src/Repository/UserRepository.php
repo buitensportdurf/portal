@@ -70,7 +70,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * Registrations waiting for the committee; not accounts switched off because the membership ended.
+     * Registrations waiting for the committee.
      */
     public function findDisabled(): array
     {
@@ -80,6 +80,19 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     public function countDisabled(): int
     {
         return $this->count(['enabled' => false, 'membershipEndedAt' => null]);
+    }
+
+    /**
+     * Member accounts and pending registrations, plus former members (who are guests now).
+     *
+     * @return list<User>
+     */
+    public function findForMemberCheck(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.guest = false OR u.membershipEndedAt IS NOT NULL')
+            ->getQuery()
+            ->getResult();
     }
 
     public function findByEmail(string $email): ?User

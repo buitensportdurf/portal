@@ -21,7 +21,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Runs nightly from cron; does nothing while Conscribo is not set up. See MemberSync.
  */
-#[AsCommand(name: 'app:members:sync', description: 'Switch accounts off and on following the membership in Conscribo')]
+#[AsCommand(name: 'app:members:sync', description: 'Make accounts guests or members again following the membership in Conscribo')]
 class SyncMembersCommand extends Command
 {
     public function __construct(
@@ -39,7 +39,7 @@ class SyncMembersCommand extends Command
         $this
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only show what would change')
             ->addOption('force', null, InputOption::VALUE_NONE, sprintf(
-                'Switch off accounts even when that is more than %d%% of them at once',
+                'Make accounts guests even when that is more than %d%% of them at once',
                 MemberSync::MAX_SHARE * 100,
             ))
         ;
@@ -74,11 +74,11 @@ class SyncMembersCommand extends Command
     {
         $io->writeln(sprintf('%sChecked %d active member accounts.', $report->dryRun ? '[dry run] ' : '', $report->checked));
         foreach ([
-            'Switched off (membership ended)' => $report->switchedOff,
-            'NOT switched off: too many at once, check the settings or use --force' => $report->blocked,
+            'Made guests (membership ended)' => $report->switchedOff,
+            'NOT made guests: too many at once, check the settings or use --force' => $report->blocked,
             'Not a member, kept on because they manage accounts' => $report->keptManagers,
-            'Not a member, left on (switching off is off: CONSCRIBO_SWITCH_OFF)' => $report->notMembers,
-            'Switched back on (member again)' => $report->switchedOn,
+            'Not a member, left alone (CONSCRIBO_SWITCH_OFF is off)' => $report->notMembers,
+            'Member account again (member again)' => $report->switchedOn,
             'Activated (confirmed registration of a member)' => $report->activated,
             'No email address, not checked' => $report->noEmail,
             'Linked to their Conscribo relation number' => array_column($report->linked, 'user'),
